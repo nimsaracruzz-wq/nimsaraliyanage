@@ -1,0 +1,13 @@
+User-agent: Googlebot
+Allow: /
+Allow: /blog/
+Disallow: /admin
+Disallow: /api/
+
+User-agent: *
+Allow: /
+Allow: /blog/
+Disallow: /admin
+Disallow: /account
+Disallow: /checkout
+Disallow: /api/
