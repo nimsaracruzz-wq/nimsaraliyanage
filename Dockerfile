@@ -9,8 +9,9 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 COPY prisma ./prisma
 
-# Install ALL deps (including devDeps needed for the build)
-RUN npm install --no-audit --no-fund
+# Install ALL deps including devDeps — explicitly override NODE_ENV so Coolify's
+# build-arg injection cannot skip devDependencies installation
+RUN NODE_ENV=development npm install --no-audit --no-fund
 
 COPY . .
 
