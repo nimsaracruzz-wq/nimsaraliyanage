@@ -11,3 +11,5 @@ Disallow: /admin
 Disallow: /account
 Disallow: /checkout
 Disallow: /api/
+
+Sitemap: https://nimsaraliyanage.com/sitemap.xml

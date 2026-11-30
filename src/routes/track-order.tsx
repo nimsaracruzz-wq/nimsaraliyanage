@@ -1,8 +1,17 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 import { Footer, Nav, EMAIL } from "@/components/site";
+import { createSeoHead } from "@/lib/seo";
 
-export const Route = createFileRoute("/track-order")({ component: TrackOrder });
+export const Route = createFileRoute("/track-order")({
+  head: () =>
+    createSeoHead({
+      title: "Track an Order | Nimsara Liyanage",
+      description: "Check the status of an existing service order.",
+      noIndex: true,
+    }),
+  component: TrackOrder,
+});
 
 function TrackOrder() {
   const [submitted, setSubmitted] = useState(false);

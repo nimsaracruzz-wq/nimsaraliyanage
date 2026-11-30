@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { createSeoHead } from "@/lib/seo";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { Nav, Footer, EMAIL, WHATSAPP } from "@/components/site";
 import {
@@ -167,7 +168,15 @@ const countries = [
   ["US", "United States", "+1"],
 ] as const;
 
-export const Route = createFileRoute("/checkout")({ component: Checkout });
+export const Route = createFileRoute("/checkout")({
+  head: () =>
+    createSeoHead({
+      title: "Secure Checkout | Nimsara Liyanage",
+      description: "Complete your selected service order.",
+      noIndex: true,
+    }),
+  component: Checkout,
+});
 
 function Checkout() {
   const search = Route.useSearch() as {

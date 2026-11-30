@@ -3,12 +3,15 @@ import { motion } from "motion/react";
 import { useState } from "react";
 import { Nav, Footer, Reveal, ease } from "@/components/site";
 import { getPublicBlogPostFn } from "@/lib/blog-fn";
+import { JsonLd } from "@/components/JsonLd";
+import { absoluteImageUrl, canonicalFor, createSeoHead, SITE_URL } from "@/lib/seo";
 
 export const Route = createFileRoute("/blog/$slug")({
   loader: async ({ params }) => {
     const res = await getPublicBlogPostFn({ data: params.slug });
-    if (!res.post) throw notFound();
-    return res;
+    const post = res.post;
+    if (post === null) throw notFound();
+    return { ...res, post };
   },
   head: ({ loaderData }) => {
     if (!loaderData?.post) {
@@ -17,34 +20,32 @@ export const Route = createFileRoute("/blog/$slug")({
       };
     }
     const { post, siteSeo } = loaderData;
-    const base = (siteSeo.canonicalBaseUrl || "https://nimsaraliyanage.com").replace(/\/+$/, "");
-    const pageUrl = post.seo.canonicalUrl || `${base}/blog/${encodeURIComponent(post.slug)}`;
+    const path = `/blog/${encodeURIComponent(post.slug)}`;
+    const canonicalUrl = canonicalFor(path, post.seo.canonicalUrl);
     const metaTitle = post.seo.metaTitle || `${post.title} — ${siteSeo.authorName}`;
     const metaDescription = post.seo.metaDescription || post.excerpt;
-    const image = post.coverImage || siteSeo.defaultOgImage || "";
-    const robots = post.seo.noIndex ? "noindex, nofollow" : "index, follow, max-image-preview:large";
+    const head = createSeoHead({
+      title: metaTitle,
+      description: metaDescription,
+      path,
+      ...(canonicalUrl ? { canonicalUrl } : {}),
+      image: post.coverImage || siteSeo.defaultOgImage,
+      ...(post.coverImage ? { imageAlt: `Cover image for ${post.title}` } : {}),
+      type: "article",
+      noIndex: post.seo.noIndex === true,
+      ...(siteSeo.googleSiteVerification ? { verification: siteSeo.googleSiteVerification } : {}),
+    });
 
     return {
+      ...head,
       meta: [
-        { title: metaTitle },
-        { name: "description", content: metaDescription },
+        ...head.meta,
         ...(post.seo.focusKeyword ? [{ name: "keywords", content: `${post.seo.focusKeyword}, ${post.tag}, ${siteSeo.authorName}` }] : []),
-        { name: "robots", content: robots },
         { name: "author", content: post.authorName || siteSeo.authorName },
-        { property: "og:title", content: metaTitle },
-        { property: "og:description", content: metaDescription },
-        { property: "og:type", content: "article" },
-        { property: "og:url", content: pageUrl },
-        ...(image ? [{ property: "og:image", content: image }] : []),
         { property: "article:published_time", content: post.publishedAtIso },
         { property: "article:modified_time", content: post.updatedAtIso },
         { property: "article:section", content: post.tag },
-        { name: "twitter:card", content: "summary_large_image" },
-        { name: "twitter:title", content: metaTitle },
-        { name: "twitter:description", content: metaDescription },
-        ...(image ? [{ name: "twitter:image", content: image }] : []),
       ],
-      links: [{ rel: "canonical", href: pageUrl }],
     };
   },
   component: PostPage,
@@ -99,13 +100,15 @@ function renderArticleBlock(block: string, idx: number) {
 function PostPage() {
   const { post: p, relatedPosts, siteSeo } = Route.useLoaderData();
   const [copied, setCopied] = useState(false);
-  const base = (siteSeo.canonicalBaseUrl || "https://nimsaraliyanage.com").replace(/\/+$/, "");
-  const pageUrl = p.seo.canonicalUrl || `${base}/blog/${encodeURIComponent(p.slug)}`;
+  const base = SITE_URL;
+  const path = `/blog/${encodeURIComponent(p.slug)}`;
+  const pageUrl = canonicalFor(path, p.seo.canonicalUrl) ?? new URL(path, `${SITE_URL}/`).toString();
   const sections = p.body
     .map((block, idx) => {
       const heading = block.trim().match(/^#{2,3}\s+(.+)$/);
       if (!heading) return null;
       const title = heading[1];
+      if (!title) return null;
       const id = `section-${title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}-${idx}`;
       return { title, id };
     })
@@ -133,7 +136,7 @@ function PostPage() {
     mainEntityOfPage: { "@type": "WebPage", "@id": pageUrl },
     headline: p.seo.metaTitle || p.title,
     description: p.seo.metaDescription || p.excerpt,
-    ...(p.coverImage || siteSeo.defaultOgImage ? { image: p.coverImage || siteSeo.defaultOgImage } : {}),
+    image: absoluteImageUrl(p.coverImage || siteSeo.defaultOgImage),
     datePublished: p.publishedAtIso,
     dateModified: p.updatedAtIso,
     articleSection: p.tag,
@@ -169,10 +172,10 @@ function PostPage() {
     <main className="min-h-screen bg-background text-foreground">
       <div className="grain pointer-events-none fixed inset-0 z-0 opacity-40" />
       <Nav />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
+      <JsonLd data={articleSchema} />
+      <JsonLd data={breadcrumbSchema} />
       {faqSchema && (
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
+        <JsonLd data={faqSchema} />
       )}
 
       <article className="relative z-10 px-4 pt-36 pb-24 sm:px-6">

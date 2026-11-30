@@ -39,12 +39,13 @@ import {
   getBlogPosts,
   getPaymentMethodsConfig,
   getServiceConfigsMap,
-  getSiteSeoConfig,
   resolveServiceUiConfig,
   sendSmtpEmail,
   validateCouponForAmount,
   type PaymentMethodsConfig,
 } from "./lib/store-config.server";
+import { canonicalFor, SITE_URL } from "./lib/seo";
+import { sitemapStaticPaths } from "./lib/seo-content";
 
 const TERMS_POLICY_SNAPSHOT = serializeLegalPolicy(termsPolicy);
 const REFUND_POLICY_SNAPSHOT = serializeLegalPolicy(refundPolicy);
@@ -127,24 +128,27 @@ async function api(request: Request) {
   const url = new URL(request.url);
 
   if (url.pathname === "/sitemap.xml" && request.method === "GET") {
-    const [posts, seo] = await Promise.all([getBlogPosts(), getSiteSeoConfig()]);
-    const base = (seo.canonicalBaseUrl || url.origin).replace(/\/+$/, "");
+    const posts = await getBlogPosts();
     const published = posts.filter((p) => p.status === "PUBLISHED" && !p.seo?.noIndex);
-    const urls = [
-      { loc: `${base}/`, lastmod: new Date().toISOString().slice(0, 10), changefreq: "weekly", priority: "1.0" },
-      { loc: `${base}/blog`, lastmod: new Date().toISOString().slice(0, 10), changefreq: "daily", priority: "0.9" },
+    const urls: Array<{ loc: string; lastmod?: string }> = [
+      ...sitemapStaticPaths.map((path) => ({
+        loc: new URL(path, `${SITE_URL}/`).toString(),
+      })),
       ...published.map((p) => ({
-        loc: `${base}/blog/${encodeURIComponent(p.slug)}`,
-        lastmod: (p.updatedAtIso || p.publishedAtIso || new Date().toISOString()).slice(0, 10),
-        changefreq: "weekly",
-        priority: "0.8",
+        loc:
+          canonicalFor(`/blog/${encodeURIComponent(p.slug)}`, p.seo?.canonicalUrl) ??
+          new URL(`/blog/${encodeURIComponent(p.slug)}`, `${SITE_URL}/`).toString(),
+        lastmod: p.updatedAtIso || p.publishedAtIso,
       })),
     ];
+    const escapeXml = (value: string) =>
+      value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
     const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls
-      .map(
-        (u) =>
-          `  <url>\n    <loc>${u.loc}</loc>\n    <lastmod>${u.lastmod}</lastmod>\n    <changefreq>${u.changefreq}</changefreq>\n    <priority>${u.priority}</priority>\n  </url>`,
-      )
+      .map((item) => {
+        const lastmod = item.lastmod ? new Date(item.lastmod) : null;
+        const date = lastmod && !Number.isNaN(lastmod.getTime()) ? lastmod.toISOString().slice(0, 10) : null;
+        return `  <url>\n    <loc>${escapeXml(item.loc)}</loc>${date ? `\n    <lastmod>${date}</lastmod>` : ""}\n  </url>`;
+      })
       .join("\n")}\n</urlset>\n`;
     return new Response(xml, {
       status: 200,
@@ -153,24 +157,12 @@ async function api(request: Request) {
   }
 
   if (url.pathname === "/robots.txt" && request.method === "GET") {
-    const seo = await getSiteSeoConfig();
-    const base = (seo.canonicalBaseUrl || url.origin).replace(/\/+$/, "");
     const body = [
-      "User-agent: Googlebot",
-      "Allow: /",
-      "Allow: /blog/",
-      "Disallow: /admin",
-      "Disallow: /api/",
-      "",
       "User-agent: *",
       "Allow: /",
-      "Allow: /blog/",
-      "Disallow: /admin",
-      "Disallow: /account",
-      "Disallow: /checkout",
       "Disallow: /api/",
       "",
-      `Sitemap: ${base}/sitemap.xml`,
+      `Sitemap: ${SITE_URL}/sitemap.xml`,
     ].join("\n");
     return new Response(body, {
       status: 200,

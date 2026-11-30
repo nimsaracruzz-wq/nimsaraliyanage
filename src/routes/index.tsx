@@ -10,6 +10,7 @@ import {
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import Lenis from "lenis";
 import portrait from "@/assets/nimsara-portrait.webp";
+import signatureBlack from "@/assets/signature-black.png";
 import { Nav, Footer, Reveal, ease, EMAIL, PHONE, WHATSAPP } from "@/components/site";
 import { Preloader } from "@/components/preloader";
 import { getHomeSeoAndInsightsFn } from "@/lib/blog-fn";
@@ -98,7 +99,7 @@ function Hero({ loaded }: { loaded: boolean }) {
   return (
     <section id="top" ref={ref} className="relative overflow-hidden px-4 pt-24 pb-0 sm:px-6 lg:pt-28">
       <div className="mx-auto grid max-w-7xl items-end gap-2 lg:grid-cols-12 lg:gap-4">
-        <div className="relative z-20 flex flex-col justify-between gap-7 pt-2 pb-4 sm:gap-9 sm:pt-4 sm:pb-8 lg:col-span-7 lg:self-center lg:pt-6 lg:pb-14">
+        <div className="relative z-20 flex flex-col justify-between gap-7 pt-2 pb-4 sm:gap-8 sm:pt-4 sm:pb-8 lg:col-span-7 lg:self-center lg:pt-6 lg:pb-12">
           <h1 className="font-display text-[clamp(2.25rem,5.5vw,5.75rem)] leading-[0.92]">
             <SplitWords text="Hey there, I'm" delay={0.08} start={loaded} />
             <br />
@@ -116,11 +117,29 @@ function Hero({ loaded }: { loaded: boolean }) {
               </span>
             )}
           </h1>
-          <Reveal delay={0.9} className="flex flex-col items-start gap-7">
+          <Reveal delay={0.9} className="flex flex-col items-start gap-6 sm:gap-7">
             <p className="max-w-sm text-balance text-muted-foreground">
               Building businesses, shaping digital experiences and creating opportunities through
               technology, creativity and strategy.
             </p>
+            <img
+              src={signatureBlack}
+              alt="Nimsara Liyanage handwritten signature"
+              width={1024}
+              height={341}
+              className="block h-auto w-full max-w-[60%] select-none object-contain object-left sm:max-w-[300px] lg:max-w-[340px] xl:max-w-[360px]"
+            />
+            <Magnetic>
+              <a
+                href="#ventures"
+                className="group inline-flex items-center gap-3 rounded-full bg-secondary py-2 pr-2 pl-6 text-sm text-secondary-foreground"
+              >
+                Explore my work
+                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-primary text-primary-foreground transition-transform duration-500 group-hover:rotate-45">
+                  ↗
+                </span>
+              </a>
+            </Magnetic>
           </Reveal>
         </div>
 
@@ -128,7 +147,7 @@ function Hero({ loaded }: { loaded: boolean }) {
           initial={{ opacity: 0, y: 24 }}
           animate={loaded ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 }}
           transition={{ duration: 1.05, ease, delay: 0.18 }}
-          className="relative z-10 -mt-12 ml-auto flex w-[92%] max-w-[440px] items-end justify-end sm:-mt-16 sm:w-[70%] sm:max-w-[500px] lg:col-span-5 lg:mt-0 lg:-ml-10 lg:w-[108%] lg:max-w-[580px]"
+          className="relative z-10 mt-2 ml-auto flex w-[92%] max-w-[440px] items-end justify-end sm:-mt-8 sm:w-[70%] sm:max-w-[500px] lg:col-span-5 lg:mt-0 lg:-ml-10 lg:w-[108%] lg:max-w-[580px]"
         >
           {/* Soft warm beige backdrop disc */}
           <motion.div
@@ -374,7 +393,7 @@ function Services() {
           setCampaigns(data.campaigns);
         }
       })
-      .catch(() => {});
+      .catch(() => { });
   }, []);
 
   const sitewideCampaign = campaigns.find((c) => c.targetSlug === "all") ?? campaigns[0];
@@ -508,110 +527,35 @@ function Services() {
 }
 
 function About() {
-  const interests = [
-    ["Entrepreneurship", "Ideas, ventures and business opportunities."],
-    ["Technology", "Exploring technologies, digital systems and new possibilities."],
-    ["Digital Marketing", "Strategy, growth, branding and digital visibility."],
-    ["Creative Thinking", "Ideas, innovation and creative problem-solving."],
-  ];
-
+  const ref = useRef<HTMLParagraphElement>(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start 85%", "end 45%"] });
+  const text =
+    "Nimsara Liyanage is a Sri Lankan entrepreneur, digital marketer and technology enthusiast passionate about business innovation, digital transformation and creative problem-solving.";
+  const words = text.split(" ");
   return (
-    <section id="about" aria-labelledby="about-heading" className="px-4 py-28 sm:px-6">
-      <div className="mx-auto max-w-7xl">
-        <div className="grid gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:items-end lg:gap-16">
-          <div>
-            <SectionLabel n="03">About me</SectionLabel>
-            <Reveal>
-              <h2 id="about-heading" className="max-w-3xl font-display text-5xl leading-[0.94] sm:text-7xl lg:text-8xl">
-                More than a profession.
-                <span className="mt-1 block italic text-primary">A mindset.</span>
-              </h2>
+    <section id="about" className="px-4 py-28 sm:px-6">
+      <div className="mx-auto max-w-5xl">
+        <SectionLabel n="03">About me</SectionLabel>
+        <p ref={ref} className="font-display text-4xl leading-[1.1] sm:text-6xl">
+          {words.map((w, i) => (
+            <Word key={i} progress={scrollYProgress} range={[i / words.length, (i + 1) / words.length]}>
+              {w}
+            </Word>
+          ))}
+        </p>
+        <div className="mt-16 grid gap-6 sm:grid-cols-3">
+          {[
+            ["Innovation", "Exploring new ideas, technologies and possibilities."],
+            ["Purpose", "Creating solutions that deliver genuine value."],
+            ["Growth", "Learning continuously and building for the future."],
+          ].map(([t, d], i) => (
+            <Reveal key={t} delay={i * 0.1} className="rounded-3xl bg-card p-6 shadow-soft">
+              <div className="mb-8 h-2 w-8 rounded-full bg-primary" />
+              <h4 className="mb-2 font-medium">{t}</h4>
+              <p className="text-sm text-muted-foreground">{d}</p>
             </Reveal>
-          </div>
-          <Reveal delay={0.1} className="max-w-2xl border-l border-primary/50 pl-5 sm:pl-7">
-            <p className="text-lg leading-relaxed text-muted-foreground sm:text-xl">
-              I&apos;m Nimsara Liyanage, a Sri Lankan entrepreneur, digital marketer and technology
-              enthusiast passionate about building businesses, exploring innovation and turning
-              ideas into meaningful digital experiences.
-            </p>
-          </Reveal>
+          ))}
         </div>
-
-        <div className="mt-14 grid gap-8 lg:mt-20 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
-          <Reveal className="flex flex-col justify-between rounded-[2rem] bg-secondary p-7 text-secondary-foreground shadow-soft sm:p-9">
-            <p className="font-mono text-[10px] tracking-[0.18em] text-primary">HOW I SEE IT</p>
-            <div className="mt-10">
-              <p className="font-display text-3xl leading-tight sm:text-4xl">
-                The digital world is more than tools and platforms.
-              </p>
-              <p className="mt-5 max-w-md leading-relaxed text-secondary-foreground/70">
-                It&apos;s a place full of possibility—where ideas become businesses, creativity
-                becomes strategy and technology opens new ways of doing things.
-              </p>
-            </div>
-            <span aria-hidden="true" className="mt-10 text-5xl leading-none text-primary">“</span>
-          </Reveal>
-
-          <div className="space-y-5 text-base leading-relaxed text-muted-foreground sm:space-y-6 sm:text-lg">
-            <Reveal>
-              <p>
-                My interests span entrepreneurship, digital marketing, technology, web development,
-                branding and business strategy. I enjoy seeing how technology and creativity can
-                work together to solve problems, create opportunities and build something meaningful.
-              </p>
-            </Reveal>
-            <Reveal delay={0.08}>
-              <p>
-                I enjoy experimenting with new technologies, developing digital projects, exploring
-                business opportunities and continuously learning. Whether I&apos;m working on a
-                website, exploring a marketing strategy, developing a new concept or discovering
-                emerging technologies, I&apos;m driven by curiosity and the desire to improve.
-              </p>
-            </Reveal>
-            <Reveal delay={0.16}>
-              <p>
-                I believe in thinking beyond conventional boundaries, learning through experience
-                and building with purpose. My journey is still evolving, and I see every project,
-                challenge and new idea as an opportunity to grow.
-              </p>
-            </Reveal>
-          </div>
-        </div>
-
-        <div className="mt-16 sm:mt-20">
-          <Reveal>
-            <p className="mb-5 font-mono text-[10px] tracking-[0.18em] text-primary">
-              WHAT KEEPS ME CURIOUS
-            </p>
-          </Reveal>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {interests.map(([title, description], i) => (
-              <Reveal
-                key={title}
-                delay={i * 0.06}
-                className="group flex min-h-48 flex-col justify-between rounded-[1.5rem] border border-border bg-card p-5 shadow-soft transition-colors hover:border-primary/40 sm:p-6"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="font-mono text-xs text-muted-foreground">
-                    0{i + 1} / 04
-                  </span>
-                  <span aria-hidden="true" className="h-2 w-2 rounded-full bg-primary" />
-                </div>
-                <div className="mt-10">
-                  <h3 className="font-display text-2xl">{title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{description}</p>
-                </div>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-
-        <Reveal className="mt-14 border-t border-border pt-8 sm:mt-16 sm:pt-10">
-          <p className="max-w-5xl font-display text-3xl leading-tight sm:text-5xl">
-            I&apos;m not just interested in where technology is today.
-            <span className="italic text-primary"> I&apos;m interested in what we can build with it tomorrow.</span>
-          </p>
-        </Reveal>
       </div>
     </section>
   );
@@ -620,14 +564,11 @@ function About() {
 function Insights({ latestPosts }: { latestPosts: BlogPost[] }) {
   return (
     <section id="insights" className="px-4 py-28 sm:px-6">
-      <div className="mx-auto grid min-w-0 max-w-7xl grid-cols-1 gap-8 rounded-[2rem] bg-secondary p-6 text-secondary-foreground sm:gap-10 sm:rounded-[2.5rem] sm:p-14 lg:grid-cols-[1.1fr_0.9fr]">
-        <div className="min-w-0">
+      <div className="mx-auto grid max-w-7xl gap-10 rounded-[2.5rem] bg-secondary p-8 text-secondary-foreground sm:p-14 lg:grid-cols-[1.1fr_0.9fr]">
+        <div>
           <SectionLabel n="04">Insights</SectionLabel>
-          <h2 className="min-w-0 text-balance font-display text-4xl leading-[0.98] sm:text-7xl">
-            Ideas, experiences{" "}
-            <span className="whitespace-nowrap">
-              &amp; <span className="italic text-primary">perspectives</span>
-            </span>
+          <h2 className="font-display text-5xl leading-[0.95] sm:text-7xl">
+            Ideas, experiences & <span className="italic text-primary">perspectives</span>
           </h2>
           {latestPosts.length > 0 && (
             <div className="mt-8 space-y-2.5 border-t border-secondary-foreground/15 pt-6">
@@ -637,9 +578,9 @@ function Insights({ latestPosts }: { latestPosts: BlogPost[] }) {
                   href={`/blog/${encodeURIComponent(post.slug)}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group flex min-w-0 items-center justify-between gap-3 rounded-xl py-2 text-sm text-secondary-foreground/80 transition hover:text-primary"
+                  className="group flex items-center justify-between gap-3 rounded-xl py-1.5 text-sm text-secondary-foreground/80 transition hover:text-primary"
                 >
-                  <span className="min-w-0 flex-1 truncate">{post.title}</span>
+                  <span className="truncate">{post.title}</span>
                   <span className="shrink-0 font-mono text-xs text-primary transition-transform group-hover:translate-x-0.5">
                     ↗
                   </span>
@@ -648,14 +589,23 @@ function Insights({ latestPosts }: { latestPosts: BlogPost[] }) {
             </div>
           )}
         </div>
-        <div className="flex min-w-0 flex-col justify-end">
-          <p className="mb-6 max-w-md text-base leading-relaxed opacity-75 sm:mb-8 sm:text-lg">
+        <div className="flex flex-col justify-end">
+          <p className="mb-8 max-w-md text-lg opacity-70">
             Thoughts and experiences across entrepreneurship, digital marketing, technology, business development and digital innovation.
           </p>
           <a href="/blog" className="inline-flex w-fit rounded-full bg-primary px-6 py-3 text-sm text-primary-foreground">Explore insights ↗</a>
         </div>
       </div>
     </section>
+  );
+}
+
+function Word({ children, progress, range }: { children: string; progress: ReturnType<typeof useScroll>["scrollYProgress"]; range: [number, number] }) {
+  const opacity = useTransform(progress, range, [0.15, 1]);
+  return (
+    <motion.span style={{ opacity }} className="inline-block">
+      {children}&nbsp;
+    </motion.span>
   );
 }
 
@@ -673,7 +623,7 @@ function Contact() {
       <div className="mx-auto grid max-w-7xl gap-6 overflow-hidden rounded-[2.5rem] bg-secondary p-8 text-secondary-foreground sm:p-14 lg:grid-cols-2">
         <div className="flex flex-col justify-between gap-10">
           <div>
-                <SectionLabel n="05">Let's connect</SectionLabel>
+            <SectionLabel n="05">Let's connect</SectionLabel>
             <h2 className="font-display text-6xl leading-[0.9] sm:text-8xl">
               Have an idea? <span className="italic text-primary">Let's make it happen.</span>
             </h2>

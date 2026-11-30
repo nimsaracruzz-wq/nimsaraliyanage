@@ -1,19 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { LegalPage } from "@/components/LegalPage";
 import { refundPolicy } from "@/lib/legal-policies";
+import { createSeoHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/refund-policy")({
-  head: () => ({
-    meta: [
-      { title: "Refund Policy — Nimsara Liyanage" },
-      {
-        name: "description",
-        content:
-          "Review the refund and cancellation policy for services provided by Nimsara Liyanage.",
-      },
-      { name: "robots", content: "index, follow" },
-    ],
-    links: [{ rel: "canonical", href: "https://nimsaraliyanage.com/refund-policy" }],
-  }),
+  head: () =>
+    createSeoHead({
+      title: "Refund & Cancellation Policy for Services | Nimsara Liyanage",
+      description:
+        "Review refund and cancellation terms for Nimsara Liyanage's services, including when a refund may be considered and what happens once case work begins.",
+      path: "/refund-policy",
+    }),
   component: () => <LegalPage policy={refundPolicy} />,
 });

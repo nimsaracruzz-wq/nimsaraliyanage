@@ -1,6 +1,5 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { motion } from "motion/react";
-import { Search } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Nav, Footer, Reveal, ease } from "@/components/site";
 import { getPublicBlogDataFn } from "@/lib/blog-fn";
@@ -40,26 +39,16 @@ export const Route = createFileRoute("/blog/")({
 function Blog() {
   const { posts, siteSeo } = Route.useLoaderData();
   const [activeTag, setActiveTag] = useState("ALL");
-  const [searchQuery, setSearchQuery] = useState("");
 
   const tags = useMemo(() => {
     const uniq = Array.from(new Set(posts.map((p) => p.tag).filter(Boolean)));
     return ["ALL", ...uniq];
   }, [posts]);
 
-  const filtered = useMemo(() => {
-    const query = searchQuery.trim().toLowerCase();
-    return posts.filter((p) => {
-      const matchesTag = activeTag === "ALL" || p.tag === activeTag;
-      const matchesSearch =
-        !query ||
-        p.title.toLowerCase().includes(query) ||
-        p.excerpt.toLowerCase().includes(query) ||
-        p.tag.toLowerCase().includes(query) ||
-        (p.seo.focusKeyword ?? "").toLowerCase().includes(query);
-      return matchesTag && matchesSearch;
-    });
-  }, [posts, activeTag, searchQuery]);
+  const filtered = useMemo(
+    () => (activeTag === "ALL" ? posts : posts.filter((p) => p.tag === activeTag)),
+    [posts, activeTag],
+  );
 
   const base = (siteSeo.canonicalBaseUrl || "https://nimsaraliyanage.com").replace(/\/+$/, "");
   const jsonLd = {
@@ -100,103 +89,70 @@ function Blog() {
               </motion.h1>
             </div>
             <p className="max-w-md text-sm leading-relaxed text-muted-foreground">
-              Practical guides on social media account security, brand strategy, Google SEO, and modern web architecture.
+              Guides on social media account security, brand strategy, Google SEO, and modern web architecture. Articles
+              open cleanly in a new tab.
             </p>
           </div>
 
-          <div className="mb-10 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            {tags.length > 1 && (
-              <div className="flex flex-wrap gap-2">
-                {tags.map((tag) => (
-                  <button
-                    key={tag}
-                    type="button"
-                    onClick={() => setActiveTag(tag)}
-                    className={`rounded-full border px-4 py-1.5 text-xs transition ${
-                      activeTag === tag
-                        ? "border-secondary bg-secondary text-secondary-foreground"
-                        : "border-border bg-card text-muted-foreground hover:text-foreground"
+          {tags.length > 2 && (
+            <div className="mb-10 flex flex-wrap gap-2">
+              {tags.map((tag) => (
+                <button
+                  key={tag}
+                  type="button"
+                  onClick={() => setActiveTag(tag)}
+                  className={`rounded-full border px-4 py-1.5 text-xs transition ${activeTag === tag
+                    ? "border-secondary bg-secondary text-secondary-foreground"
+                    : "border-border bg-card text-muted-foreground hover:text-foreground"
                     }`}
-                  >
-                    {tag === "ALL" ? `All articles (${posts.length})` : tag}
-                  </button>
-                ))}
-              </div>
-            )}
-            <label className="relative block sm:w-72">
-              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-              <span className="sr-only">Search articles</span>
-              <input
-                type="search"
-                value={searchQuery}
-                onChange={(event) => setSearchQuery(event.target.value)}
-                placeholder="Search the journal"
-                className="h-10 w-full rounded-full border border-border bg-card pl-10 pr-4 text-sm outline-none transition focus:border-primary"
-              />
-            </label>
-          </div>
-
-          {searchQuery && (
-            <p className="mb-6 text-xs text-muted-foreground">
-              {filtered.length} {filtered.length === 1 ? "article" : "articles"} found
-            </p>
+                >
+                  {tag === "ALL" ? `All articles (${posts.length})` : tag}
+                </button>
+              ))}
+            </div>
           )}
 
           {filtered.length === 0 ? (
             <div className="rounded-[2rem] border border-border bg-card p-12 text-center shadow-soft">
-              <p className="font-display text-3xl">No articles match your search.</p>
-              <button
-                type="button"
-                onClick={() => {
-                  setSearchQuery("");
-                  setActiveTag("ALL");
-                }}
-                className="mt-5 rounded-full bg-secondary px-5 py-2.5 text-sm text-secondary-foreground"
-              >
-                Clear filters
-              </button>
+              <p className="font-display text-3xl">No published articles yet.</p>
+              <p className="mt-2 text-sm text-muted-foreground">Publish articles inside your Admin Studio.</p>
             </div>
           ) : (
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
               {filtered.map((p, i) => (
                 <Reveal key={p.id || p.slug} delay={Math.min(i * 0.08, 0.3)}>
-                  <Link to="/blog/$slug" params={{ slug: p.slug }} className="group block h-full">
+                  <a
+                    href={`/blog/${encodeURIComponent(p.slug)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group block h-full"
+                  >
                     <motion.article
                       whileHover={{ y: -8 }}
                       transition={{ type: "spring", stiffness: 200, damping: 20 }}
-                      className={`flex h-full min-h-[360px] flex-col overflow-hidden rounded-[2rem] shadow-soft ${
-                        i === 0 && activeTag === "ALL" ? "bg-secondary text-secondary-foreground" : "border border-border bg-card"
-                      }`}
+                      className={`flex h-full min-h-[340px] flex-col justify-between rounded-[2rem] p-8 shadow-soft ${i === 0 && activeTag === "ALL" ? "bg-secondary text-secondary-foreground" : "border border-border bg-card"
+                        }`}
                     >
-                      {p.coverImage ? (
-                        <img
-                          src={p.coverImage}
-                          alt={p.coverAlt || p.title}
-                          className="h-44 w-full object-cover"
-                          loading="lazy"
-                        />
-                      ) : (
-                        <div className="flex h-44 items-center justify-center bg-muted/70">
-                          <span className="font-display text-6xl italic text-primary/40">N</span>
-                        </div>
-                      )}
-                      <div className="flex flex-1 flex-col justify-between p-7">
-                        <div className="flex items-center justify-between text-xs opacity-75">
-                          <span className="rounded-full border border-current/20 px-3 py-1">{p.tag}</span>
-                          <span>
-                            {p.date} · {p.read}
-                          </span>
-                        </div>
-                        <div className="mt-7">
-                          <h2 className="mb-3 font-display text-3xl leading-tight">{p.title}</h2>
-                          <p className="mb-6 line-clamp-3 text-sm opacity-75">{p.excerpt}</p>
+                      <div className="flex items-center justify-between text-xs opacity-75">
+                        <span className="rounded-full border border-current/20 px-3 py-1">{p.tag}</span>
+                        <span>
+                          {p.date} · {p.read}
+                        </span>
+                      </div>
+                      <div className="mt-8">
+                        <h2 className="mb-3 font-display text-3xl leading-tight">{p.title}</h2>
+                        <p className="mb-6 line-clamp-3 text-sm opacity-75">{p.excerpt}</p>
+                        <div className="flex items-center justify-between">
                           <span className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-primary text-primary-foreground transition-transform duration-500 group-hover:rotate-45">
                             ↗
+                          </span>
+                          <span className="font-mono text-[10px] uppercase tracking-wider opacity-60">
+                            Opens new tab
                           </span>
                         </div>
                       </div>
                     </motion.article>
-                  </Link>
+                  </a>
                 </Reveal>
               ))}
             </div>

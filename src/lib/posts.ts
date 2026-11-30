@@ -57,9 +57,9 @@ export type SeoAnalysisResult = {
 };
 
 export const DEFAULT_SITE_SEO: SiteSeoConfig = {
-  siteTitle: "Nimsara Liyanage — Entrepreneur, Digital Marketer & Web Strategist",
+  siteTitle: "Nimsara Liyanage | Entrepreneur & Digital Marketer",
   siteDescription:
-    "Social media consultancy, account recovery, branding, SEO, and custom web development insights by Nimsara Liyanage in Negombo, Sri Lanka.",
+    "Discover Nimsara Liyanage, a Sri Lankan entrepreneur and digital marketer exploring technology, account recovery support, digital strategy and innovation.",
   siteKeywords:
     "Nimsara Liyanage, social media consultancy Sri Lanka, hacked account recovery, SEO Sri Lanka, branding Negombo, web development",
   canonicalBaseUrl: "https://nimsaraliyanage.com",

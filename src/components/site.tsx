@@ -1,6 +1,7 @@
 import { AnimatePresence, motion, useScroll, type Variants } from "motion/react";
 import { Facebook, Instagram, Menu, X, Youtube } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
+import signatureBlack from "@/assets/signature-black.png";
 
 export const ease = [0.22, 1, 0.36, 1] as const;
 export const EMAIL = "contact@nimsaraliyanage.com";
@@ -78,6 +79,17 @@ const policyLinks = [
   { label: "Refund Policy", href: "/refund-policy" },
 ] as const;
 
+const exploreLinks = [
+  { label: "About Nimsara", href: "/about" },
+  { label: "Social media recovery", href: "/social-media-recovery-sri-lanka" },
+  { label: "Digital marketing", href: "/digital-marketing-sri-lanka" },
+  { label: "SEO", href: "/seo-sri-lanka" },
+  { label: "Web development", href: "/web-development-sri-lanka" },
+  { label: "Branding", href: "/branding" },
+  { label: "E-commerce consulting", href: "/ecommerce-consulting-sri-lanka" },
+  { label: "Journal", href: "/blog" },
+] as const;
+
 export function Nav() {
   const { scrollY } = useScroll();
   const [scrolled, setScrolled] = useState(false);
@@ -118,19 +130,18 @@ export function Nav() {
       >
         <motion.nav
           layout
-          className={`flex w-full max-w-md items-center justify-between gap-2 rounded-full border border-border bg-glass p-1.5 backdrop-blur-xl transition-shadow sm:w-auto sm:max-w-none sm:justify-start sm:gap-1 ${scrolled || mobileOpen ? "shadow-soft" : ""}`}
+          className={`flex w-full max-w-md items-center justify-between gap-2 rounded-full border border-border bg-glass p-1.5 backdrop-blur-xl transition-shadow sm:w-auto sm:max-w-none sm:gap-1 ${scrolled || mobileOpen ? "shadow-soft" : ""}`}
         >
           <a
             href="/"
             onClick={() => setMobileOpen(false)}
-            className="flex items-center gap-2.5 rounded-full pr-2 sm:pr-0"
+            className="flex items-center rounded-full pl-2 pr-2"
           >
-            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-secondary font-display text-lg text-secondary-foreground">
-              N
-            </span>
-            <span className="font-display text-lg tracking-tight text-foreground sm:hidden">
-              Nimsara
-            </span>
+            <img
+              src={signatureBlack}
+              alt="Nimsara Liyanage"
+              className="h-8 w-auto object-contain"
+            />
           </a>
 
           <div className="hidden items-center sm:flex">
@@ -205,10 +216,6 @@ export function Nav() {
                 >
                   Track Your Order
                 </a>
-                <span className="flex items-center gap-1.5 pr-1">
-                  <span className="h-1.5 w-1.5 rounded-full bg-primary" />
-                  Negombo, LK
-                </span>
               </div>
             </motion.div>
           )}
@@ -224,6 +231,17 @@ export function Footer() {
     <footer className="px-4 pb-10 sm:px-6">
       <div className="mx-auto max-w-7xl">
         <p className="select-none font-display text-[18vw] leading-none tracking-tighter text-muted">Nimsara</p>
+        <nav
+          aria-label="Explore pages"
+          className="mb-6 flex flex-wrap items-center gap-x-5 gap-y-3 rounded-[1.75rem] border border-border bg-card/70 p-5 text-sm text-muted-foreground sm:p-6"
+        >
+          <span className="font-mono text-[10px] tracking-[0.18em] text-primary">EXPLORE</span>
+          {exploreLinks.map(({ label, href }) => (
+            <a key={href} href={href} className="transition-colors hover:text-foreground">
+              {label}
+            </a>
+          ))}
+        </nav>
         <div className="mb-6 flex flex-col gap-4 rounded-[1.75rem] border border-border bg-card/70 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
           <div>
             <p className="font-mono text-[10px] tracking-[0.18em] text-primary">FOLLOW ALONG</p>

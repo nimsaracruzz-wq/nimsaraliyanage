@@ -10,19 +10,31 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AboutRouteImport } from './routes/about'
 import { Route as AccountRouteImport } from './routes/account'
 import { Route as AdminRouteImport } from './routes/admin'
+import { Route as BrandingRouteImport } from './routes/branding'
 import { Route as CheckoutRouteImport } from './routes/checkout'
+import { Route as DigitalMarketingSriLankaRouteImport } from './routes/digital-marketing-sri-lanka'
+import { Route as EcommerceConsultingSriLankaRouteImport } from './routes/ecommerce-consulting-sri-lanka'
 import { Route as PrivacyPolicyRouteImport } from './routes/privacy-policy'
 import { Route as RefundPolicyRouteImport } from './routes/refund-policy'
+import { Route as SeoSriLankaRouteImport } from './routes/seo-sri-lanka'
+import { Route as SocialMediaRecoverySriLankaRouteImport } from './routes/social-media-recovery-sri-lanka'
 import { Route as TermsAndConditionsRouteImport } from './routes/terms-and-conditions'
 import { Route as TrackOrderRouteImport } from './routes/track-order'
+import { Route as WebDevelopmentSriLankaRouteImport } from './routes/web-development-sri-lanka'
 import { Route as BlogIndexRouteImport } from './routes/blog.index'
 import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AboutRoute = AboutRouteImport.update({
+  id: '/about',
+  path: '/about',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AccountRoute = AccountRouteImport.update({
@@ -35,11 +47,28 @@ const AdminRoute = AdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BrandingRoute = BrandingRouteImport.update({
+  id: '/branding',
+  path: '/branding',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CheckoutRoute = CheckoutRouteImport.update({
   id: '/checkout',
   path: '/checkout',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DigitalMarketingSriLankaRoute =
+  DigitalMarketingSriLankaRouteImport.update({
+    id: '/digital-marketing-sri-lanka',
+    path: '/digital-marketing-sri-lanka',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const EcommerceConsultingSriLankaRoute =
+  EcommerceConsultingSriLankaRouteImport.update({
+    id: '/ecommerce-consulting-sri-lanka',
+    path: '/ecommerce-consulting-sri-lanka',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const PrivacyPolicyRoute = PrivacyPolicyRouteImport.update({
   id: '/privacy-policy',
   path: '/privacy-policy',
@@ -50,6 +79,17 @@ const RefundPolicyRoute = RefundPolicyRouteImport.update({
   path: '/refund-policy',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SeoSriLankaRoute = SeoSriLankaRouteImport.update({
+  id: '/seo-sri-lanka',
+  path: '/seo-sri-lanka',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SocialMediaRecoverySriLankaRoute =
+  SocialMediaRecoverySriLankaRouteImport.update({
+    id: '/social-media-recovery-sri-lanka',
+    path: '/social-media-recovery-sri-lanka',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const TermsAndConditionsRoute = TermsAndConditionsRouteImport.update({
   id: '/terms-and-conditions',
   path: '/terms-and-conditions',
@@ -58,6 +98,11 @@ const TermsAndConditionsRoute = TermsAndConditionsRouteImport.update({
 const TrackOrderRoute = TrackOrderRouteImport.update({
   id: '/track-order',
   path: '/track-order',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WebDevelopmentSriLankaRoute = WebDevelopmentSriLankaRouteImport.update({
+  id: '/web-development-sri-lanka',
+  path: '/web-development-sri-lanka',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BlogIndexRoute = BlogIndexRouteImport.update({
@@ -73,38 +118,59 @@ const BlogSlugRoute = BlogSlugRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
   '/account': typeof AccountRoute
   '/admin': typeof AdminRoute
+  '/branding': typeof BrandingRoute
   '/checkout': typeof CheckoutRoute
+  '/digital-marketing-sri-lanka': typeof DigitalMarketingSriLankaRoute
+  '/ecommerce-consulting-sri-lanka': typeof EcommerceConsultingSriLankaRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/refund-policy': typeof RefundPolicyRoute
+  '/seo-sri-lanka': typeof SeoSriLankaRoute
+  '/social-media-recovery-sri-lanka': typeof SocialMediaRecoverySriLankaRoute
   '/terms-and-conditions': typeof TermsAndConditionsRoute
   '/track-order': typeof TrackOrderRoute
+  '/web-development-sri-lanka': typeof WebDevelopmentSriLankaRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/blog/': typeof BlogIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
   '/account': typeof AccountRoute
   '/admin': typeof AdminRoute
+  '/branding': typeof BrandingRoute
   '/checkout': typeof CheckoutRoute
+  '/digital-marketing-sri-lanka': typeof DigitalMarketingSriLankaRoute
+  '/ecommerce-consulting-sri-lanka': typeof EcommerceConsultingSriLankaRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/refund-policy': typeof RefundPolicyRoute
+  '/seo-sri-lanka': typeof SeoSriLankaRoute
+  '/social-media-recovery-sri-lanka': typeof SocialMediaRecoverySriLankaRoute
   '/terms-and-conditions': typeof TermsAndConditionsRoute
   '/track-order': typeof TrackOrderRoute
+  '/web-development-sri-lanka': typeof WebDevelopmentSriLankaRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/blog': typeof BlogIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
   '/account': typeof AccountRoute
   '/admin': typeof AdminRoute
+  '/branding': typeof BrandingRoute
   '/checkout': typeof CheckoutRoute
+  '/digital-marketing-sri-lanka': typeof DigitalMarketingSriLankaRoute
+  '/ecommerce-consulting-sri-lanka': typeof EcommerceConsultingSriLankaRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/refund-policy': typeof RefundPolicyRoute
+  '/seo-sri-lanka': typeof SeoSriLankaRoute
+  '/social-media-recovery-sri-lanka': typeof SocialMediaRecoverySriLankaRoute
   '/terms-and-conditions': typeof TermsAndConditionsRoute
   '/track-order': typeof TrackOrderRoute
+  '/web-development-sri-lanka': typeof WebDevelopmentSriLankaRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/blog/': typeof BlogIndexRoute
 }
@@ -112,50 +178,78 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/about'
     | '/account'
     | '/admin'
+    | '/branding'
     | '/checkout'
+    | '/digital-marketing-sri-lanka'
+    | '/ecommerce-consulting-sri-lanka'
     | '/privacy-policy'
     | '/refund-policy'
+    | '/seo-sri-lanka'
+    | '/social-media-recovery-sri-lanka'
     | '/terms-and-conditions'
     | '/track-order'
+    | '/web-development-sri-lanka'
     | '/blog/$slug'
     | '/blog/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/about'
     | '/account'
     | '/admin'
+    | '/branding'
     | '/checkout'
+    | '/digital-marketing-sri-lanka'
+    | '/ecommerce-consulting-sri-lanka'
     | '/privacy-policy'
     | '/refund-policy'
+    | '/seo-sri-lanka'
+    | '/social-media-recovery-sri-lanka'
     | '/terms-and-conditions'
     | '/track-order'
+    | '/web-development-sri-lanka'
     | '/blog/$slug'
     | '/blog'
   id:
     | '__root__'
     | '/'
+    | '/about'
     | '/account'
     | '/admin'
+    | '/branding'
     | '/checkout'
+    | '/digital-marketing-sri-lanka'
+    | '/ecommerce-consulting-sri-lanka'
     | '/privacy-policy'
     | '/refund-policy'
+    | '/seo-sri-lanka'
+    | '/social-media-recovery-sri-lanka'
     | '/terms-and-conditions'
     | '/track-order'
+    | '/web-development-sri-lanka'
     | '/blog/$slug'
     | '/blog/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AboutRoute: typeof AboutRoute
   AccountRoute: typeof AccountRoute
   AdminRoute: typeof AdminRoute
+  BrandingRoute: typeof BrandingRoute
   CheckoutRoute: typeof CheckoutRoute
+  DigitalMarketingSriLankaRoute: typeof DigitalMarketingSriLankaRoute
+  EcommerceConsultingSriLankaRoute: typeof EcommerceConsultingSriLankaRoute
   PrivacyPolicyRoute: typeof PrivacyPolicyRoute
   RefundPolicyRoute: typeof RefundPolicyRoute
+  SeoSriLankaRoute: typeof SeoSriLankaRoute
+  SocialMediaRecoverySriLankaRoute: typeof SocialMediaRecoverySriLankaRoute
   TermsAndConditionsRoute: typeof TermsAndConditionsRoute
   TrackOrderRoute: typeof TrackOrderRoute
+  WebDevelopmentSriLankaRoute: typeof WebDevelopmentSriLankaRoute
   BlogSlugRoute: typeof BlogSlugRoute
   BlogIndexRoute: typeof BlogIndexRoute
 }
@@ -167,6 +261,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/about': {
+      id: '/about'
+      path: '/about'
+      fullPath: '/about'
+      preLoaderRoute: typeof AboutRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/account': {
@@ -183,11 +284,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/branding': {
+      id: '/branding'
+      path: '/branding'
+      fullPath: '/branding'
+      preLoaderRoute: typeof BrandingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/checkout': {
       id: '/checkout'
       path: '/checkout'
       fullPath: '/checkout'
       preLoaderRoute: typeof CheckoutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/digital-marketing-sri-lanka': {
+      id: '/digital-marketing-sri-lanka'
+      path: '/digital-marketing-sri-lanka'
+      fullPath: '/digital-marketing-sri-lanka'
+      preLoaderRoute: typeof DigitalMarketingSriLankaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ecommerce-consulting-sri-lanka': {
+      id: '/ecommerce-consulting-sri-lanka'
+      path: '/ecommerce-consulting-sri-lanka'
+      fullPath: '/ecommerce-consulting-sri-lanka'
+      preLoaderRoute: typeof EcommerceConsultingSriLankaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/privacy-policy': {
@@ -204,6 +326,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RefundPolicyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/seo-sri-lanka': {
+      id: '/seo-sri-lanka'
+      path: '/seo-sri-lanka'
+      fullPath: '/seo-sri-lanka'
+      preLoaderRoute: typeof SeoSriLankaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/social-media-recovery-sri-lanka': {
+      id: '/social-media-recovery-sri-lanka'
+      path: '/social-media-recovery-sri-lanka'
+      fullPath: '/social-media-recovery-sri-lanka'
+      preLoaderRoute: typeof SocialMediaRecoverySriLankaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/terms-and-conditions': {
       id: '/terms-and-conditions'
       path: '/terms-and-conditions'
@@ -216,6 +352,13 @@ declare module '@tanstack/react-router' {
       path: '/track-order'
       fullPath: '/track-order'
       preLoaderRoute: typeof TrackOrderRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/web-development-sri-lanka': {
+      id: '/web-development-sri-lanka'
+      path: '/web-development-sri-lanka'
+      fullPath: '/web-development-sri-lanka'
+      preLoaderRoute: typeof WebDevelopmentSriLankaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/blog/': {
@@ -237,13 +380,20 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AboutRoute: AboutRoute,
   AccountRoute: AccountRoute,
   AdminRoute: AdminRoute,
+  BrandingRoute: BrandingRoute,
   CheckoutRoute: CheckoutRoute,
+  DigitalMarketingSriLankaRoute: DigitalMarketingSriLankaRoute,
+  EcommerceConsultingSriLankaRoute: EcommerceConsultingSriLankaRoute,
   PrivacyPolicyRoute: PrivacyPolicyRoute,
   RefundPolicyRoute: RefundPolicyRoute,
+  SeoSriLankaRoute: SeoSriLankaRoute,
+  SocialMediaRecoverySriLankaRoute: SocialMediaRecoverySriLankaRoute,
   TermsAndConditionsRoute: TermsAndConditionsRoute,
   TrackOrderRoute: TrackOrderRoute,
+  WebDevelopmentSriLankaRoute: WebDevelopmentSriLankaRoute,
   BlogSlugRoute: BlogSlugRoute,
   BlogIndexRoute: BlogIndexRoute,
 }

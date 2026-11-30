@@ -1,19 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { LegalPage } from "@/components/LegalPage";
 import { privacyPolicy } from "@/lib/legal-policies";
+import { createSeoHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/privacy-policy")({
-  head: () => ({
-    meta: [
-      { title: "Privacy Policy — Nimsara Liyanage" },
-      {
-        name: "description",
-        content:
-          "Learn how Nimsara Liyanage collects, uses, stores, and protects personal information.",
-      },
-      { name: "robots", content: "index, follow" },
-    ],
-    links: [{ rel: "canonical", href: "https://nimsaraliyanage.com/privacy-policy" }],
-  }),
+  head: () =>
+    createSeoHead({
+      title: "Privacy & Data Protection Policy | Nimsara Liyanage",
+      description:
+        "Learn what information Nimsara Liyanage collects, how it is used and protected, and what privacy rights apply when you visit the website or request services.",
+      path: "/privacy-policy",
+    }),
   component: () => <LegalPage policy={privacyPolicy} />,
 });

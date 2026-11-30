@@ -23,6 +23,7 @@ import { CustomersSmtpTab } from "@/components/admin/CustomersSmtpTab";
 import { PaymentMethodsTab } from "@/components/admin/PaymentMethodsTab";
 import { BlogSeoTab, type AdminBlogPostItem } from "@/components/admin/BlogSeoTab";
 import { DEFAULT_SITE_SEO, type SiteSeoConfig } from "@/lib/posts";
+import { createSeoHead } from "@/lib/seo";
 import type {
   AdminCampaign,
   AdminCoupon,
@@ -37,9 +38,12 @@ import type {
 } from "@/components/admin/types";
 
 export const Route = createFileRoute("/admin")({
-  head: () => ({
-    meta: [{ title: "Admin Workspace — Nimsara Liyanage" }],
-  }),
+  head: () =>
+    createSeoHead({
+      title: "Admin Workspace | Nimsara Liyanage",
+      description: "Private administration workspace.",
+      noIndex: true,
+    }),
   component: AdminPanel,
 });
 

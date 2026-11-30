@@ -2,12 +2,21 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { Footer, Nav, EMAIL } from "@/components/site";
+import { createSeoHead } from "@/lib/seo";
 import {
   CustomerDashboard,
   type CustomerDashboardData,
 } from "@/components/account/CustomerDashboard";
 
-export const Route = createFileRoute("/account")({ component: Account });
+export const Route = createFileRoute("/account")({
+  head: () =>
+    createSeoHead({
+      title: "Client Account | Nimsara Liyanage",
+      description: "Sign in to manage your Nimsara Liyanage service orders.",
+      noIndex: true,
+    }),
+  component: Account,
+});
 
 const countryCodes = [
   ["LK", "Sri Lanka", "+94"],
