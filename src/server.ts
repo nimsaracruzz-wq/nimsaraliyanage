@@ -127,6 +127,10 @@ const checkoutSchema = z.object({
 async function api(request: Request) {
   const url = new URL(request.url);
 
+  if (url.pathname === "/api/health" && request.method === "GET") {
+    return Response.json({ ok: true, status: "healthy" }, { status: 200 });
+  }
+
   if (url.pathname === "/sitemap.xml" && request.method === "GET") {
     const posts = await getBlogPosts();
     const published = posts.filter((p) => p.status === "PUBLISHED" && !p.seo?.noIndex);

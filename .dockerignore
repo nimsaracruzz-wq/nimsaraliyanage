@@ -1,0 +1,14 @@
+node_modules
+.output
+.tanstack
+.nitro
+.wrangler
+.git
+.env
+.env.*
+!.env.example
+dist
+dist-ssr
+logs
+*.log
+tsconfig.tsbuildinfo
