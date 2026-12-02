@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { normalizeHttpsBaseUrl } from "@/lib/email-config";
 import {
   renderBrandedEmailHtml,
   renderEmailVerificationEmail,
@@ -11,6 +12,23 @@ import {
 } from "@/lib/email-template";
 
 describe("monochrome SMTP email templates", () => {
+  it("uses a public HTTPS base URL for email links", () => {
+    expect(normalizeHttpsBaseUrl("http://nimsaraliyanage.com/account")).toBe(
+      "https://nimsaraliyanage.com",
+    );
+
+    for (const url of [
+      "http://localhost:3000",
+      "http://127.0.0.1:8080",
+      "http://10.0.0.8",
+      "http://172.20.0.8",
+      "http://192.168.1.8",
+      "http://[fd00::1]",
+    ]) {
+      expect(normalizeHttpsBaseUrl(url)).toBe("https://nimsaraliyanage.com");
+    }
+  });
+
   it("renders the password reset template with exact brand identity and no legacy colors", () => {
     const resetUrl =
       "https://nimsaraliyanage.com/account?reset=tok_abc1234567890&email=isuru%40example.com";
@@ -26,6 +44,8 @@ describe("monochrome SMTP email templates", () => {
     expect(html).toContain("RESET YOUR PASSWORD");
     expect(html).toContain("Reset Your Password");
     expect(html).toContain(resetUrl.replace(/&/g, "&amp;"));
+    expect(html).toContain('class="fallback-url"');
+    expect(html).toContain("min-height:48px");
     expect(html).toContain("DIGITAL STRATEGY");
     expect(html).toContain("Connect with me");
     expect(html).toContain("Negombo, Sri Lanka");
@@ -35,6 +55,13 @@ describe("monochrome SMTP email templates", () => {
     // Signature & social PNGs hosted over HTTPS (never localhost)
     expect(html).toContain("https://nimsaraliyanage.com/email/signature-black.png");
     expect(html).toContain("https://nimsaraliyanage.com/email/signature-white.png");
+    expect(html).toContain("https://nimsaraliyanage.com/favicon.png");
+    expect(html).toContain("https://nimsaraliyanage.com/email/favlogo-white.png");
+    expect(html).toContain('class="favlogo-light"');
+    expect(html).toContain('class="favlogo-dark"');
+    expect(html).not.toContain("nl-watermark.png");
+    expect(html).toContain("https://nimsaraliyanage.com/email/icon-instagram-white.png");
+    expect(html).toContain("https://nimsaraliyanage.com/email/icon-globe-white.png");
     expect(html).toContain("https://www.instagram.com/nimsara_liyanage");
     expect(html).toContain("https://www.facebook.com/nimsaraliyanage.official");
     expect(html).toContain("https://www.youtube.com/nimsaraliyanage");
@@ -49,6 +76,12 @@ describe("monochrome SMTP email templates", () => {
     expect(html).toContain('name="color-scheme" content="light dark"');
     expect(html).toContain("prefers-color-scheme: dark");
     expect(html).toContain("[data-ogsc]");
+    expect(html).toContain("[data-ogsb]");
+    expect(html).toContain("[data-ogsc] .favlogo-light");
+    expect(html).toContain("[data-ogsc] .favlogo-dark");
+    expect(html).toContain("#F1F0EC");
+    expect(html).toContain("#F8F7F4");
+    expect(html).toContain("#050505");
     expect(html).toContain("v:roundrect");
   });
 

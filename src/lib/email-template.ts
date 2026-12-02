@@ -35,7 +35,7 @@ export function escapeHtml(raw: string): string {
 function linkifyEscaped(escaped: string): string {
   return escaped.replace(
     /(https?:\/\/[^\s<]+)/g,
-    '<a href="$1" style="color:#111111;text-decoration:underline;text-underline-offset:3px;word-break:break-all;overflow-wrap:anywhere;">$1</a>',
+    '<a href="$1" class="body-link" style="color:#111111;text-decoration:underline;text-underline-offset:3px;word-break:break-all;overflow-wrap:anywhere;">$1</a>',
   );
 }
 
@@ -54,7 +54,7 @@ function formatParagraphsHtml(text: string): string {
     .map((block) => {
       const escaped = escapeHtml(block);
       const htmlLines = linkifyEscaped(escaped).replace(/\n/g, "<br />");
-      return `<p class="text-body" style="margin:0 0 14px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;color:#262626;font-size:15px;line-height:1.65;word-break:break-word;overflow-wrap:anywhere;">${htmlLines}</p>`;
+      return `<p class="text-body" style="margin:0 0 14px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;color:#555555;font-size:15px;line-height:1.65;word-break:break-word;overflow-wrap:anywhere;">${htmlLines}</p>`;
     })
     .join("");
 }
@@ -64,27 +64,27 @@ function renderMetadataRows(opts: BrandedEmailOptions): string {
 
   if (opts.orderNumber) {
     rows.push(`<tr>
-      <td class="text-muted" style="padding:8px 0;border-bottom:1px solid #ECEAE4;font-family:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;font-size:11px;letter-spacing:0.1em;color:#737373;text-transform:uppercase;">Order Ref</td>
+      <td class="text-muted" style="padding:8px 0;border-bottom:1px solid #E3E1DD;font-family:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;font-size:11px;letter-spacing:0.1em;color:#888888;text-transform:uppercase;">Order Ref</td>
       <td align="right" class="text-primary" style="padding:8px 0;border-bottom:1px solid #ECEAE4;font-family:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;font-size:13px;font-weight:600;color:#111111;">${escapeHtml(opts.orderNumber)}</td>
     </tr>`);
   }
   if (opts.serviceName) {
     rows.push(`<tr>
-      <td class="text-muted" style="padding:8px 0;border-bottom:1px solid #ECEAE4;font-family:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;font-size:11px;letter-spacing:0.1em;color:#737373;text-transform:uppercase;">Service</td>
+      <td class="text-muted" style="padding:8px 0;border-bottom:1px solid #E3E1DD;font-family:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;font-size:11px;letter-spacing:0.1em;color:#888888;text-transform:uppercase;">Service</td>
       <td align="right" class="text-primary" style="padding:8px 0;border-bottom:1px solid #ECEAE4;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;font-size:13px;font-weight:600;color:#111111;">${escapeHtml(opts.serviceName)}</td>
     </tr>`);
   }
   if (opts.amountLabel) {
     rows.push(`<tr>
-      <td class="text-muted" style="padding:8px 0;border-bottom:1px solid #ECEAE4;font-family:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;font-size:11px;letter-spacing:0.1em;color:#737373;text-transform:uppercase;">Amount</td>
+      <td class="text-muted" style="padding:8px 0;border-bottom:1px solid #E3E1DD;font-family:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;font-size:11px;letter-spacing:0.1em;color:#888888;text-transform:uppercase;">Amount</td>
       <td align="right" class="text-primary" style="padding:8px 0;border-bottom:1px solid #ECEAE4;font-family:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;font-size:13px;font-weight:600;color:#111111;">${escapeHtml(opts.amountLabel)}</td>
     </tr>`);
   }
   if (opts.statusLabel) {
     rows.push(`<tr>
-      <td class="text-muted" style="padding:10px 0 4px 0;font-family:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;font-size:11px;letter-spacing:0.1em;color:#737373;text-transform:uppercase;">Status</td>
+      <td class="text-muted" style="padding:10px 0 4px 0;font-family:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;font-size:11px;letter-spacing:0.1em;color:#888888;text-transform:uppercase;">Status</td>
       <td align="right" style="padding:10px 0 4px 0;">
-        <span class="status-pill" style="display:inline-block;padding:4px 12px;border-radius:999px;background-color:#F2F0EC;border:1px solid #D4D4D4;font-family:'SFMono-Regular',Consolas,monospace;font-size:11px;font-weight:600;letter-spacing:0.06em;color:#111111;text-transform:uppercase;">${escapeHtml(opts.statusLabel)}</span>
+        <span class="status-pill" style="display:inline-block;padding:4px 12px;border-radius:999px;background-color:#F1F0EC;border:1px solid #E3E1DD;font-family:'SFMono-Regular',Consolas,monospace;font-size:11px;font-weight:600;letter-spacing:0.06em;color:#111111;text-transform:uppercase;">${escapeHtml(opts.statusLabel)}</span>
       </td>
     </tr>`);
   }
@@ -108,7 +108,7 @@ function renderCtaButton(label: string, url: string): string {
         </v:roundrect>
         <![endif]-->
         <!--[if !mso]><!-->
-        <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="cta-btn mobile-btn" style="display:inline-block;background-color:#000000;color:#FFFFFF;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:14px;font-weight:600;line-height:1.2;letter-spacing:0.01em;text-decoration:none;padding:15px 34px;border-radius:999px;mso-hide:all;text-align:center;">
+        <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="cta-btn mobile-btn" style="display:inline-block;min-height:48px;box-sizing:border-box;background-color:#000000;color:#FFFFFF;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:14px;font-weight:600;line-height:1.2;letter-spacing:0.01em;text-decoration:none;padding:15px 34px;border-radius:999px;mso-hide:all;text-align:center;">
           ${safeLabel} &nbsp;<span style="font-family:Arial,sans-serif;">&#8594;</span>
         </a>
         <!--<![endif]-->
@@ -121,17 +121,21 @@ function renderFallbackUrlSection(url: string): string {
   const safeUrl = escapeHtml(url);
   return `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:20px 0 14px 0;">
     <tr>
-      <td class="divider-line" width="44%" style="border-bottom:1px solid #E5E5E5;font-size:1px;line-height:1px;">&nbsp;</td>
-      <td align="center" class="text-muted" width="12%" style="font-family:'SFMono-Regular',Consolas,monospace;font-size:11px;letter-spacing:0.14em;color:#737373;padding:0 10px;">OR</td>
-      <td class="divider-line" width="44%" style="border-bottom:1px solid #E5E5E5;font-size:1px;line-height:1px;">&nbsp;</td>
+      <td class="divider-line" width="44%" style="border-bottom:1px solid #E3E1DD;font-size:1px;line-height:1px;">&nbsp;</td>
+      <td align="center" class="text-muted" width="12%" style="font-family:'SFMono-Regular',Consolas,monospace;font-size:11px;letter-spacing:0.14em;color:#888888;padding:0 10px;">OR</td>
+      <td class="divider-line" width="44%" style="border-bottom:1px solid #E3E1DD;font-size:1px;line-height:1px;">&nbsp;</td>
     </tr>
   </table>
-  <p class="text-muted" style="margin:0 0 6px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;font-size:12px;line-height:1.5;color:#525252;text-align:center;">
+  <p class="text-muted" style="margin:0 0 6px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;font-size:12px;line-height:1.5;color:#555555;text-align:center;">
     If the button does not work, copy and paste this link into your browser:
   </p>
-  <p style="margin:0;text-align:center;font-family:'SFMono-Regular',Consolas,monospace;font-size:12px;line-height:1.55;word-break:break-all;overflow-wrap:anywhere;">
-    <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="fallback-link" style="color:#111111;text-decoration:underline;text-underline-offset:3px;word-break:break-all;overflow-wrap:anywhere;">${safeUrl}</a>
-  </p>`;
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" class="fallback-url" style="width:100%;table-layout:fixed;border:1px solid #E3E1DD;border-radius:8px;background-color:#F8F7F4;">
+    <tr>
+      <td style="padding:12px 14px;font-family:'SFMono-Regular',Consolas,monospace;font-size:12px;line-height:1.55;word-break:break-all;overflow-wrap:anywhere;">
+        <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="fallback-link" style="color:#111111;text-decoration:underline;text-underline-offset:3px;word-break:break-all;overflow-wrap:anywhere;">${safeUrl}</a>
+      </td>
+    </tr>
+  </table>`;
 }
 
 function renderSocialSection(socialOverrides?: Partial<Record<EmailSocialLink["id"], string>>): string {
@@ -140,8 +144,9 @@ function renderSocialSection(socialOverrides?: Partial<Record<EmailSocialLink["i
   const iconCells = links
     .map(
       (item) => `<td align="center" valign="middle" style="padding:0 6px;">
-        <a href="${escapeHtml(item.href)}" target="_blank" rel="noopener noreferrer" aria-label="${escapeHtml(item.label)}" title="${escapeHtml(item.label)}" style="display:inline-block;width:36px;height:36px;border-radius:999px;background-color:#ECEAE4;text-decoration:none;text-align:center;line-height:36px;">
-          <img src="${escapeHtml(item.iconUrl)}" alt="${escapeHtml(item.label)}" width="18" height="18" style="display:inline-block;width:18px;height:18px;vertical-align:middle;border:0;outline:none;text-decoration:none;" />
+        <a href="${escapeHtml(item.href)}" target="_blank" rel="noopener noreferrer" aria-label="${escapeHtml(item.label)}" title="${escapeHtml(item.label)}" class="social-icon-disc" style="display:inline-block;width:36px;height:36px;border-radius:999px;background-color:#F1F0EC;text-decoration:none;text-align:center;line-height:36px;">
+          <img src="${escapeHtml(item.iconUrl)}" alt="${escapeHtml(item.label)}" width="18" height="18" class="social-icon-light" style="display:inline-block;width:18px;height:18px;vertical-align:middle;border:0;outline:none;text-decoration:none;" />
+          <img src="${escapeHtml(item.darkIconUrl)}" alt="${escapeHtml(item.label)}" width="18" height="18" class="social-icon-dark" style="display:none;width:18px;height:18px;vertical-align:middle;border:0;outline:none;text-decoration:none;mso-hide:all;" />
         </a>
       </td>`,
     )
@@ -149,9 +154,9 @@ function renderSocialSection(socialOverrides?: Partial<Record<EmailSocialLink["i
 
   return `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:28px 0 0 0;">
     <tr>
-      <td class="divider-line" width="32%" style="border-bottom:1px solid #DCD9D2;font-size:1px;line-height:1px;">&nbsp;</td>
+      <td class="divider-line" width="32%" style="border-bottom:1px solid #E3E1DD;font-size:1px;line-height:1px;">&nbsp;</td>
       <td align="center" class="text-primary" width="36%" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;font-size:13px;font-weight:600;color:#111111;padding:0 10px;white-space:nowrap;">Connect with me</td>
-      <td class="divider-line" width="32%" style="border-bottom:1px solid #DCD9D2;font-size:1px;line-height:1px;">&nbsp;</td>
+      <td class="divider-line" width="32%" style="border-bottom:1px solid #E3E1DD;font-size:1px;line-height:1px;">&nbsp;</td>
     </tr>
   </table>
   <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:18px 0 0 0;">
@@ -167,14 +172,15 @@ function renderSocialSection(socialOverrides?: Partial<Record<EmailSocialLink["i
                     </table>
                   </td>
                   <td class="hide-mobile divider-vline" width="20" align="center" valign="middle">
-                    <span style="display:inline-block;width:1px;height:24px;background-color:#D4D0C8;">&nbsp;</span>
+                    <span style="display:inline-block;width:1px;height:24px;background-color:#E3E1DD;">&nbsp;</span>
                   </td>`
                 : ""
             }
             <td class="stack-cell mobile-pt-12" align="center" valign="middle">
               <a href="${escapeHtml(EMAIL_BRAND.websiteUrl)}" target="_blank" rel="noopener noreferrer" class="website-link" style="display:inline-block;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;font-size:13px;font-weight:500;color:#111111;text-decoration:none;">
-                <span style="display:inline-block;width:28px;height:28px;border-radius:999px;background-color:#ECEAE4;text-align:center;line-height:28px;vertical-align:middle;margin-right:8px;">
-                  <img src="${escapeHtml(EMAIL_BRAND.icons.globe)}" alt="" width="16" height="16" style="display:inline-block;width:16px;height:16px;vertical-align:middle;border:0;" />
+                <span class="social-icon-disc" style="display:inline-block;width:28px;height:28px;border-radius:999px;background-color:#F1F0EC;text-align:center;line-height:28px;vertical-align:middle;margin-right:8px;">
+                  <img src="${escapeHtml(EMAIL_BRAND.icons.globe)}" alt="" width="16" height="16" class="social-icon-light" style="display:inline-block;width:16px;height:16px;vertical-align:middle;border:0;" />
+                  <img src="${escapeHtml(EMAIL_BRAND.icons.globeWhite)}" alt="" width="16" height="16" class="social-icon-dark" style="display:none;width:16px;height:16px;vertical-align:middle;border:0;mso-hide:all;" />
                 </span>
                 <span style="vertical-align:middle;">${escapeHtml(EMAIL_BRAND.websiteLabel)}</span>
               </a>
@@ -208,9 +214,9 @@ export function renderBrandedEmailHtml(opts: BrandedEmailOptions): string {
     opts.showFallbackUrl && opts.ctaUrl ? renderFallbackUrlSection(opts.ctaUrl) : "";
 
   const noticeHtml = opts.noticeText?.trim()
-    ? `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" class="notice-box" style="margin:20px 0 0 0;background-color:#EEEDE8;border-radius:10px;border-left:3px solid #000000;">
+    ? `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" class="notice-box" style="margin:20px 0 0 0;background-color:#F1F0EC;border-radius:10px;border-left:3px solid #000000;">
         <tr>
-          <td class="text-body" style="padding:14px 18px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;font-size:13px;line-height:1.5;color:#262626;">
+          <td class="text-body" style="padding:14px 18px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;font-size:13px;line-height:1.5;color:#555555;">
             ${escapeHtml(opts.noticeText.trim())}
           </td>
         </tr>
@@ -219,7 +225,7 @@ export function renderBrandedEmailHtml(opts: BrandedEmailOptions): string {
 
   const headlineLinesHtml = escapeHtml(headline).replace(/\n/g, "<br />");
   const subtitleHtml = opts.subtitle?.trim()
-    ? `<p class="text-muted" style="margin:14px 0 0 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;font-size:15px;line-height:1.55;color:#404040;word-break:break-word;overflow-wrap:anywhere;">${escapeHtml(opts.subtitle.trim())}</p>`
+    ? `<p class="text-muted" style="margin:14px 0 0 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;font-size:15px;line-height:1.55;color:#555555;word-break:break-word;overflow-wrap:anywhere;">${escapeHtml(opts.subtitle.trim())}</p>`
     : "";
 
   return `<!doctype html>
@@ -264,6 +270,14 @@ export function renderBrandedEmailHtml(opts: BrandedEmailOptions): string {
       text-decoration: none;
     }
     .logo-dark {
+      display: none !important;
+      mso-hide: all !important;
+    }
+    .favlogo-dark {
+      display: none !important;
+      mso-hide: all !important;
+    }
+    .social-icon-dark {
       display: none !important;
       mso-hide: all !important;
     }
@@ -317,46 +331,62 @@ export function renderBrandedEmailHtml(opts: BrandedEmailOptions): string {
     }
     @media (prefers-color-scheme: dark) {
       .email-bg {
-        background-color: #111111 !important;
+        background-color: #101010 !important;
       }
       .email-shell {
-        background-color: #161616 !important;
-        border-color: #2A2A2A !important;
+        background-color: #191919 !important;
+        border-color: #383838 !important;
       }
       .surface-card {
-        background-color: #1C1C1C !important;
-        border-color: #2E2E2E !important;
+        background-color: #222222 !important;
+        border-color: #383838 !important;
       }
       .notice-box {
-        background-color: #1F1F1F !important;
+        background-color: #222222 !important;
         border-left-color: #FFFFFF !important;
       }
       .text-primary {
         color: #FFFFFF !important;
       }
       .text-body {
-        color: #E2E2E2 !important;
+        color: #C5C5C5 !important;
       }
       .text-muted {
-        color: #A3A3A3 !important;
+        color: #999999 !important;
       }
       .divider-line {
-        border-color: #2E2E2E !important;
+        border-color: #383838 !important;
       }
-      .fallback-link {
+      .fallback-url {
+        background-color: #222222 !important;
+        border-color: #383838 !important;
+      }
+      .fallback-link, .body-link {
         color: #FFFFFF !important;
       }
       .website-link {
         color: #FFFFFF !important;
       }
+      .social-icon-disc {
+        background-color: #383838 !important;
+      }
+      .social-icon-light {
+        display: none !important;
+      }
+      .social-icon-dark {
+        display: inline-block !important;
+      }
       .status-pill {
-        background-color: #262626 !important;
-        border-color: #404040 !important;
+        background-color: #222222 !important;
+        border-color: #383838 !important;
         color: #FFFFFF !important;
       }
       .cta-btn {
         background-color: #FFFFFF !important;
         color: #000000 !important;
+      }
+      .email-footer {
+        background-color: #050505 !important;
       }
       .logo-light {
         display: none !important;
@@ -364,30 +394,45 @@ export function renderBrandedEmailHtml(opts: BrandedEmailOptions): string {
       .logo-dark {
         display: block !important;
       }
+      .favlogo-light {
+        display: none !important;
+      }
+      .favlogo-dark {
+        display: block !important;
+      }
     }
-    [data-ogsc] .email-bg { background-color: #111111 !important; }
-    [data-ogsc] .email-shell { background-color: #161616 !important; border-color: #2A2A2A !important; }
-    [data-ogsc] .surface-card { background-color: #1C1C1C !important; border-color: #2E2E2E !important; }
-    [data-ogsc] .notice-box { background-color: #1F1F1F !important; border-left-color: #FFFFFF !important; }
-    [data-ogsc] .text-primary { color: #FFFFFF !important; }
-    [data-ogsc] .text-body { color: #E2E2E2 !important; }
-    [data-ogsc] .text-muted { color: #A3A3A3 !important; }
-    [data-ogsc] .divider-line { border-color: #2E2E2E !important; }
-    [data-ogsc] .fallback-link, [data-ogsc] .website-link { color: #FFFFFF !important; }
-    [data-ogsc] .cta-btn { background-color: #FFFFFF !important; color: #000000 !important; }
-    [data-ogsc] .logo-light { display: none !important; }
-    [data-ogsc] .logo-dark { display: block !important; }
+    [data-ogsc] .email-bg, [data-ogsb] .email-bg { background-color: #101010 !important; }
+    [data-ogsc] .email-shell, [data-ogsb] .email-shell { background-color: #191919 !important; border-color: #383838 !important; }
+    [data-ogsc] .surface-card, [data-ogsb] .surface-card { background-color: #222222 !important; border-color: #383838 !important; }
+    [data-ogsc] .notice-box, [data-ogsb] .notice-box { background-color: #222222 !important; border-left-color: #FFFFFF !important; }
+    [data-ogsc] .text-primary, [data-ogsb] .text-primary { color: #FFFFFF !important; }
+    [data-ogsc] .text-body, [data-ogsb] .text-body { color: #C5C5C5 !important; }
+    [data-ogsc] .text-muted, [data-ogsb] .text-muted { color: #999999 !important; }
+    [data-ogsc] .divider-line, [data-ogsb] .divider-line { border-color: #383838 !important; }
+    [data-ogsc] .fallback-url, [data-ogsb] .fallback-url { background-color: #222222 !important; border-color: #383838 !important; }
+    [data-ogsc] .fallback-link, [data-ogsc] .body-link, [data-ogsc] .website-link,
+    [data-ogsb] .fallback-link, [data-ogsb] .body-link, [data-ogsb] .website-link { color: #FFFFFF !important; }
+    [data-ogsc] .social-icon-disc, [data-ogsb] .social-icon-disc { background-color: #383838 !important; }
+    [data-ogsc] .social-icon-light, [data-ogsb] .social-icon-light { display: none !important; }
+    [data-ogsc] .social-icon-dark, [data-ogsb] .social-icon-dark { display: inline-block !important; }
+    [data-ogsc] .status-pill, [data-ogsb] .status-pill { background-color: #222222 !important; border-color: #383838 !important; color: #FFFFFF !important; }
+    [data-ogsc] .cta-btn, [data-ogsb] .cta-btn { background-color: #FFFFFF !important; color: #000000 !important; }
+    [data-ogsc] .logo-light, [data-ogsb] .logo-light { display: none !important; }
+    [data-ogsc] .logo-dark, [data-ogsb] .logo-dark { display: block !important; }
+    [data-ogsc] .favlogo-light, [data-ogsb] .favlogo-light { display: none !important; }
+    [data-ogsc] .favlogo-dark, [data-ogsb] .favlogo-dark { display: block !important; }
+    [data-ogsc] .email-footer, [data-ogsb] .email-footer { background-color: #050505 !important; }
   </style>
 </head>
-<body class="email-bg" style="margin:0;padding:0;background-color:#F3F1EC;color:#111111;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;">
+<body class="email-bg" style="margin:0;padding:0;background-color:#F1F0EC;color:#111111;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;">
   <div style="display:none;max-height:0;overflow:hidden;opacity:0;mso-hide:all;">${escapeHtml(opts.subtitle || opts.subject)}</div>
-  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" class="email-bg" style="width:100%;background-color:#F3F1EC;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" class="email-bg" style="width:100%;background-color:#F1F0EC;">
     <tr>
       <td align="center" class="outer-pad" style="padding:28px 14px;">
         <!--[if mso]>
         <table role="presentation" width="600" cellspacing="0" cellpadding="0" border="0" align="center"><tr><td>
         <![endif]-->
-        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" class="email-shell" style="width:100%;max-width:600px;background-color:#F7F5F1;border:1px solid #E2DFD7;border-radius:20px;overflow:hidden;">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" class="email-shell" style="width:100%;max-width:600px;background-color:#F8F7F4;border:1px solid #E3E1DD;border-radius:20px;overflow:hidden;">
           <!-- Header -->
           <tr>
             <td class="inner-pad" style="padding:26px 32px 20px 32px;">
@@ -400,7 +445,7 @@ export function renderBrandedEmailHtml(opts: BrandedEmailOptions): string {
                     <!--<![endif]-->
                   </td>
                   <td class="stack-cell mobile-pt-10" valign="middle" align="right">
-                    <span class="text-muted divider-line" style="display:inline-block;padding-bottom:6px;border-bottom:1px solid #D4D0C8;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;font-size:10px;font-weight:600;letter-spacing:0.14em;color:#525252;text-transform:uppercase;">
+                    <span class="text-muted divider-line" style="display:inline-block;padding-bottom:6px;border-bottom:1px solid #E3E1DD;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;font-size:10px;font-weight:600;letter-spacing:0.14em;color:#555555;text-transform:uppercase;">
                       ${escapeHtml(EMAIL_BRAND.taglineRight)}
                     </span>
                   </td>
@@ -408,7 +453,7 @@ export function renderBrandedEmailHtml(opts: BrandedEmailOptions): string {
               </table>
               <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin-top:18px;">
                 <tr>
-                  <td class="divider-line" style="border-bottom:1px solid #E2DFD7;font-size:1px;line-height:1px;">&nbsp;</td>
+                  <td class="divider-line" style="border-bottom:1px solid #E3E1DD;font-size:1px;line-height:1px;">&nbsp;</td>
                 </tr>
               </table>
             </td>
@@ -420,10 +465,10 @@ export function renderBrandedEmailHtml(opts: BrandedEmailOptions): string {
               <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
                 <tr>
                   <td valign="top" align="left">
-                    <p class="text-muted" style="margin:0 0 12px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;font-size:11px;font-weight:600;letter-spacing:0.18em;color:#404040;text-transform:uppercase;">
+                    <p class="text-muted" style="margin:0 0 12px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;font-size:11px;font-weight:600;letter-spacing:0.18em;color:#555555;text-transform:uppercase;">
                       ${escapeHtml(eyebrow)}
                     </p>
-                    <h1 class="hero-title text-primary" style="margin:0;font-family:Georgia,'Times New Roman',Times,serif;font-weight:400;font-size:40px;line-height:1.06;letter-spacing:-0.02em;color:#000000;word-break:break-word;overflow-wrap:anywhere;">
+                    <h1 class="hero-title text-primary" style="margin:0;font-family:Georgia,'Times New Roman',Times,serif;font-weight:400;font-size:40px;line-height:1.06;letter-spacing:-0.02em;color:#111111;word-break:break-word;overflow-wrap:anywhere;">
                       ${headlineLinesHtml}
                     </h1>
                     ${subtitleHtml}
@@ -431,7 +476,8 @@ export function renderBrandedEmailHtml(opts: BrandedEmailOptions): string {
                   ${
                     showWatermark
                       ? `<td class="hide-mobile" width="136" valign="middle" align="right" style="padding-left:12px;">
-                          <img src="${escapeHtml(EMAIL_BRAND.logos.watermark)}" alt="" width="124" height="124" style="display:block;width:124px;height:auto;border:0;opacity:0.85;" />
+                          <img src="${escapeHtml(EMAIL_BRAND.logos.favlogo)}" alt="" width="124" height="124" class="favlogo-light" style="display:block;width:124px;height:auto;border:0;opacity:0.85;" />
+                          <img src="${escapeHtml(EMAIL_BRAND.logos.favlogoWhite)}" alt="" width="124" height="124" class="favlogo-dark" style="display:none;width:124px;height:auto;border:0;opacity:0.85;mso-hide:all;" />
                         </td>`
                       : ""
                   }
@@ -443,7 +489,7 @@ export function renderBrandedEmailHtml(opts: BrandedEmailOptions): string {
           <!-- Main Card -->
           <tr>
             <td class="inner-pad" style="padding:0 32px 28px 32px;">
-              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" class="surface-card" style="width:100%;background-color:#FFFFFF;border:1px solid #E5E5E5;border-radius:16px;">
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" class="surface-card" style="width:100%;background-color:#FFFFFF;border:1px solid #E3E1DD;border-radius:16px;">
                 <tr>
                   <td class="card-pad" style="padding:26px 26px 24px 26px;">
                     ${
@@ -453,7 +499,7 @@ export function renderBrandedEmailHtml(opts: BrandedEmailOptions): string {
                               <td class="text-primary" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;font-size:11px;font-weight:700;letter-spacing:0.16em;color:#111111;text-transform:uppercase;white-space:nowrap;padding-right:12px;">
                                 ${escapeHtml(cardHeading)}
                               </td>
-                              <td class="divider-line" width="100%" style="border-bottom:1px solid #D4D4D4;font-size:1px;line-height:1px;">&nbsp;</td>
+                              <td class="divider-line" width="100%" style="border-bottom:1px solid #E3E1DD;font-size:1px;line-height:1px;">&nbsp;</td>
                             </tr>
                           </table>`
                         : ""
@@ -473,7 +519,7 @@ export function renderBrandedEmailHtml(opts: BrandedEmailOptions): string {
 
           <!-- Premium Black Footer -->
           <tr>
-            <td class="footer-pad" style="background-color:#0A0A0A;padding:28px 32px 26px 32px;">
+            <td class="footer-pad email-footer" style="background-color:#050505;padding:28px 32px 26px 32px;">
               <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
                 <tr>
                   <td class="stack-cell" width="48%" valign="top" align="left">

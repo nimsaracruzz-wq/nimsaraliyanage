@@ -287,9 +287,7 @@ export async function handleCustomerAccountApi(request: Request): Promise<Respon
     if (customer) {
       const { rawToken, rateLimited } = await createPasswordResetToken(customer.id);
       if (!rateLimited && rawToken) {
-        const publicOrigin =
-          url.hostname === "127.0.0.1" || url.hostname === "0.0.0.0" ? EMAIL_SITE_URL : url.origin;
-        const resetUrl = `${publicOrigin}/account?reset=${encodeURIComponent(rawToken)}&email=${encodeURIComponent(normalizedEmail)}`;
+        const resetUrl = `${EMAIL_SITE_URL}/account?reset=${encodeURIComponent(rawToken)}&email=${encodeURIComponent(normalizedEmail)}`;
         const resetEmail = renderPasswordResetEmail({
           firstName: customer.firstName,
           resetUrl,
