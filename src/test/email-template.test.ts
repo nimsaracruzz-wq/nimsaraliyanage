@@ -81,7 +81,16 @@ describe("monochrome SMTP email templates", () => {
     expect(html).toContain("[data-ogsc] .favlogo-dark");
     expect(html).toContain("#F1F0EC");
     expect(html).toContain("#F8F7F4");
-    expect(html).toContain("#050505");
+    expect(html).toContain(".email-bg {\n        background-color: #000000 !important;");
+    expect(html).toContain(
+      "[data-ogsc] .email-bg, [data-ogsb] .email-bg { background-color: #000000 !important; }",
+    );
+    expect(html).toContain(
+      "[data-ogsc] .email-footer, [data-ogsb] .email-footer { background-color: #000000 !important; }",
+    );
+    expect(html).not.toContain("background-color: #101010 !important");
+    expect(html).not.toContain("background-color: #191919 !important");
+    expect(html).not.toContain("background-color: #222222 !important");
     expect(html).toContain("v:roundrect");
   });
 

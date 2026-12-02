@@ -331,18 +331,18 @@ export function renderBrandedEmailHtml(opts: BrandedEmailOptions): string {
     }
     @media (prefers-color-scheme: dark) {
       .email-bg {
-        background-color: #101010 !important;
+        background-color: #000000 !important;
       }
       .email-shell {
-        background-color: #191919 !important;
+        background-color: #000000 !important;
         border-color: #383838 !important;
       }
       .surface-card {
-        background-color: #222222 !important;
+        background-color: #000000 !important;
         border-color: #383838 !important;
       }
       .notice-box {
-        background-color: #222222 !important;
+        background-color: #000000 !important;
         border-left-color: #FFFFFF !important;
       }
       .text-primary {
@@ -358,7 +358,7 @@ export function renderBrandedEmailHtml(opts: BrandedEmailOptions): string {
         border-color: #383838 !important;
       }
       .fallback-url {
-        background-color: #222222 !important;
+        background-color: #000000 !important;
         border-color: #383838 !important;
       }
       .fallback-link, .body-link {
@@ -368,7 +368,7 @@ export function renderBrandedEmailHtml(opts: BrandedEmailOptions): string {
         color: #FFFFFF !important;
       }
       .social-icon-disc {
-        background-color: #383838 !important;
+        background-color: #000000 !important;
       }
       .social-icon-light {
         display: none !important;
@@ -377,7 +377,7 @@ export function renderBrandedEmailHtml(opts: BrandedEmailOptions): string {
         display: inline-block !important;
       }
       .status-pill {
-        background-color: #222222 !important;
+        background-color: #000000 !important;
         border-color: #383838 !important;
         color: #FFFFFF !important;
       }
@@ -386,7 +386,7 @@ export function renderBrandedEmailHtml(opts: BrandedEmailOptions): string {
         color: #000000 !important;
       }
       .email-footer {
-        background-color: #050505 !important;
+        background-color: #000000 !important;
       }
       .logo-light {
         display: none !important;
@@ -401,27 +401,27 @@ export function renderBrandedEmailHtml(opts: BrandedEmailOptions): string {
         display: block !important;
       }
     }
-    [data-ogsc] .email-bg, [data-ogsb] .email-bg { background-color: #101010 !important; }
-    [data-ogsc] .email-shell, [data-ogsb] .email-shell { background-color: #191919 !important; border-color: #383838 !important; }
-    [data-ogsc] .surface-card, [data-ogsb] .surface-card { background-color: #222222 !important; border-color: #383838 !important; }
-    [data-ogsc] .notice-box, [data-ogsb] .notice-box { background-color: #222222 !important; border-left-color: #FFFFFF !important; }
+    [data-ogsc] .email-bg, [data-ogsb] .email-bg { background-color: #000000 !important; }
+    [data-ogsc] .email-shell, [data-ogsb] .email-shell { background-color: #000000 !important; border-color: #383838 !important; }
+    [data-ogsc] .surface-card, [data-ogsb] .surface-card { background-color: #000000 !important; border-color: #383838 !important; }
+    [data-ogsc] .notice-box, [data-ogsb] .notice-box { background-color: #000000 !important; border-left-color: #FFFFFF !important; }
     [data-ogsc] .text-primary, [data-ogsb] .text-primary { color: #FFFFFF !important; }
     [data-ogsc] .text-body, [data-ogsb] .text-body { color: #C5C5C5 !important; }
     [data-ogsc] .text-muted, [data-ogsb] .text-muted { color: #999999 !important; }
     [data-ogsc] .divider-line, [data-ogsb] .divider-line { border-color: #383838 !important; }
-    [data-ogsc] .fallback-url, [data-ogsb] .fallback-url { background-color: #222222 !important; border-color: #383838 !important; }
+    [data-ogsc] .fallback-url, [data-ogsb] .fallback-url { background-color: #000000 !important; border-color: #383838 !important; }
     [data-ogsc] .fallback-link, [data-ogsc] .body-link, [data-ogsc] .website-link,
     [data-ogsb] .fallback-link, [data-ogsb] .body-link, [data-ogsb] .website-link { color: #FFFFFF !important; }
-    [data-ogsc] .social-icon-disc, [data-ogsb] .social-icon-disc { background-color: #383838 !important; }
+    [data-ogsc] .social-icon-disc, [data-ogsb] .social-icon-disc { background-color: #000000 !important; }
     [data-ogsc] .social-icon-light, [data-ogsb] .social-icon-light { display: none !important; }
     [data-ogsc] .social-icon-dark, [data-ogsb] .social-icon-dark { display: inline-block !important; }
-    [data-ogsc] .status-pill, [data-ogsb] .status-pill { background-color: #222222 !important; border-color: #383838 !important; color: #FFFFFF !important; }
+    [data-ogsc] .status-pill, [data-ogsb] .status-pill { background-color: #000000 !important; border-color: #383838 !important; color: #FFFFFF !important; }
     [data-ogsc] .cta-btn, [data-ogsb] .cta-btn { background-color: #FFFFFF !important; color: #000000 !important; }
     [data-ogsc] .logo-light, [data-ogsb] .logo-light { display: none !important; }
     [data-ogsc] .logo-dark, [data-ogsb] .logo-dark { display: block !important; }
     [data-ogsc] .favlogo-light, [data-ogsb] .favlogo-light { display: none !important; }
     [data-ogsc] .favlogo-dark, [data-ogsb] .favlogo-dark { display: block !important; }
-    [data-ogsc] .email-footer, [data-ogsb] .email-footer { background-color: #050505 !important; }
+    [data-ogsc] .email-footer, [data-ogsb] .email-footer { background-color: #000000 !important; }
   </style>
 </head>
 <body class="email-bg" style="margin:0;padding:0;background-color:#F1F0EC;color:#111111;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;">
