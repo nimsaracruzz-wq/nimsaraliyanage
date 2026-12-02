@@ -132,10 +132,10 @@ function Hero({ loaded }: { loaded: boolean }) {
             />
             <Magnetic>
               <a
-                href="#ventures"
+                href="#services"
                 className="group inline-flex items-center gap-3 rounded-full bg-secondary py-2 pr-2 pl-6 text-sm text-secondary-foreground"
               >
-                Explore my work
+                Explore services
                 <span className="flex h-10 w-10 items-center justify-center rounded-full bg-primary text-primary-foreground transition-transform duration-500 group-hover:rotate-45">
                   <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                 </span>
