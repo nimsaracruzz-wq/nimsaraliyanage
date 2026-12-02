@@ -18,6 +18,13 @@ import {
 import { createOrderStatusToken, createPayHerePayment } from "./payhere.server";
 import { validateUniqueBankSlipReference } from "./antifraud.server";
 import { getPaymentMethodsConfig, sendSmtpEmail } from "./store-config.server";
+import { EMAIL_SITE_URL } from "./email-config";
+import {
+  renderPasswordChangedEmail,
+  renderPasswordResetEmail,
+  renderRegistrationConfirmationEmail,
+  renderWelcomeEmail,
+} from "./email-template";
 
 const registerSchema = z.object({
   firstName: z.string().trim().min(1, "First name is required.").max(100),
@@ -240,6 +247,20 @@ export async function handleCustomerAccountApi(request: Request): Promise<Respon
       return Response.json({ error: result.error }, { status: 400 });
     }
     await linkGuestOrders(result.customer.id, result.customer.email);
+    const publicOrigin =
+      url.hostname === "127.0.0.1" || url.hostname === "0.0.0.0" ? EMAIL_SITE_URL : url.origin;
+    const regEmail = renderRegistrationConfirmationEmail({
+      firstName: result.customer.firstName,
+      email: result.customer.email,
+      portalUrl: `${publicOrigin}/account`,
+    });
+    sendSmtpEmail({
+      to: result.customer.email,
+      subject: regEmail.subject,
+      text: regEmail.text,
+      html: regEmail.html,
+      kind: "ACCOUNT_ACTIVATED",
+    }).catch(() => {});
     const sessionToken = await createCustomerSession(result.customer.id);
     const payload = await buildCustomerDashboardPayload(result.customer.id);
     return new Response(JSON.stringify({ authenticated: true, ...payload }), {
@@ -266,19 +287,19 @@ export async function handleCustomerAccountApi(request: Request): Promise<Respon
     if (customer) {
       const { rawToken, rateLimited } = await createPasswordResetToken(customer.id);
       if (!rateLimited && rawToken) {
-        const resetUrl = `${url.origin}/account?reset=${encodeURIComponent(rawToken)}&email=${encodeURIComponent(normalizedEmail)}`;
+        const publicOrigin =
+          url.hostname === "127.0.0.1" || url.hostname === "0.0.0.0" ? EMAIL_SITE_URL : url.origin;
+        const resetUrl = `${publicOrigin}/account?reset=${encodeURIComponent(rawToken)}&email=${encodeURIComponent(normalizedEmail)}`;
+        const resetEmail = renderPasswordResetEmail({
+          firstName: customer.firstName,
+          resetUrl,
+        });
         sendSmtpEmail({
           to: normalizedEmail,
-          subject: "Reset your Client Portal password — Nimsara Liyanage",
-          text: `Hi ${customer.firstName},\n\nWe received a request to reset the password for your Client Portal (${normalizedEmail}).\n\nUse the link below within 1 hour to choose a new password:\n${resetUrl}\n\nIf you didn't request this, you can safely ignore this email.`,
+          subject: resetEmail.subject,
+          text: resetEmail.text,
+          html: resetEmail.html,
           kind: "PASSWORD_RESET",
-          template: {
-            eyebrow: "PASSWORD RECOVERY",
-            headline: `Reset your access, ${customer.firstName}.`,
-            statusLabel: "EXPIRES IN 1 HOUR",
-            ctaLabel: "Choose New Password",
-            ctaUrl: resetUrl,
-          },
         }).catch(() => {});
       }
     }
@@ -330,6 +351,19 @@ export async function handleCustomerAccountApi(request: Request): Promise<Respon
       return Response.json({ error: result.error }, { status: 400 });
     }
     await linkGuestOrders(result.customer.id, result.customer.email);
+    const publicOrigin =
+      url.hostname === "127.0.0.1" || url.hostname === "0.0.0.0" ? EMAIL_SITE_URL : url.origin;
+    const changedEmail = renderPasswordChangedEmail({
+      firstName: result.customer.firstName,
+      portalUrl: `${publicOrigin}/account`,
+    });
+    sendSmtpEmail({
+      to: result.customer.email,
+      subject: changedEmail.subject,
+      text: changedEmail.text,
+      html: changedEmail.html,
+      kind: "PASSWORD_CHANGED",
+    }).catch(() => {});
     const sessionToken = await createCustomerSession(result.customer.id);
     const payload = await buildCustomerDashboardPayload(result.customer.id);
     return new Response(JSON.stringify({ authenticated: true, ...payload }), {
@@ -399,18 +433,16 @@ export async function handleCustomerAccountApi(request: Request): Promise<Respon
     const token = await createCustomerSession(customer.id);
     const payload = await buildCustomerDashboardPayload(customer.id);
 
+    const welcomeEmail = renderWelcomeEmail({
+      firstName,
+      portalUrl: `${url.hostname === "127.0.0.1" || url.hostname === "0.0.0.0" ? EMAIL_SITE_URL : url.origin}/account`,
+    });
     sendSmtpEmail({
       to: normalizedEmail,
-      subject: "Welcome to your Client Portal — Nimsara Liyanage",
-      text: `Hi ${firstName},\n\nYour client account is now active. You can sign in anytime to view your orders, submit bank deposit references, and message directly about active work.`,
+      subject: welcomeEmail.subject,
+      text: welcomeEmail.text,
+      html: welcomeEmail.html,
       kind: "CUSTOMER_WELCOME",
-      template: {
-        eyebrow: "CLIENT PORTAL",
-        headline: `Welcome aboard, ${firstName}.`,
-        statusLabel: "ACCOUNT ACTIVE",
-        ctaLabel: "Open Client Portal",
-        ctaUrl: `${url.origin}/account`,
-      },
     }).catch(() => {});
 
     return new Response(JSON.stringify({ authenticated: true, ...payload }), {

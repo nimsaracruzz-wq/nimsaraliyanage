@@ -4,6 +4,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { z } from "zod";
 import { prisma } from "./db.server";
+import { renderPaymentConfirmationEmail } from "./email-template";
 import { checkCouponRateLimit } from "./antifraud.server";
 import {
   buildSessionCookie,
@@ -602,22 +603,24 @@ export async function handleAdminAndPublicApi(request: Request): Promise<Respons
     });
 
     if (paymentStatus === "PAID" && existing.paymentStatus !== "PAID") {
+      const verifiedEmail = renderPaymentConfirmationEmail({
+        firstName: updated.firstName,
+        orderNumber: updated.orderNumber,
+        serviceName: updated.items[0]?.serviceName ?? "Service",
+        amountLabel: `${updated.currency} ${updated.total.toFixed(2)}`,
+        statusLabel: "PAID",
+        headline: `Payment approved,\n${updated.firstName}.`,
+        subtitle: `Your payment for Order ${updated.orderNumber} is verified.`,
+        ctaLabel: "Open Order & Chat",
+        portalUrl: `${url.origin}/account?order=${encodeURIComponent(updated.orderNumber)}`,
+      });
       sendSmtpEmail({
         to: updated.email,
         subject: `Payment Verified — Order ${updated.orderNumber}`,
-        text: `Hi ${updated.firstName},\n\nWe have verified and accepted your payment of ${updated.currency} ${updated.total.toFixed(2)} for ${updated.items[0]?.serviceName ?? "your service"} (Order ${updated.orderNumber}).\n\nOur team has begun working on your order. Open your Client Portal anytime to follow milestones or message directly.`,
+        text: verifiedEmail.text,
+        html: verifiedEmail.html,
         orderId: updated.id,
         kind: "BANK_PAYMENT_CONFIRMED",
-        template: {
-          eyebrow: "PAYMENT VERIFIED",
-          headline: `Your payment for ${updated.orderNumber} is approved.`,
-          orderNumber: updated.orderNumber,
-          serviceName: updated.items[0]?.serviceName ?? "Service",
-          amountLabel: `${updated.currency} ${updated.total.toFixed(2)}`,
-          statusLabel: "PAID",
-          ctaLabel: "Open Order & Chat",
-          ctaUrl: `${url.origin}/account?order=${encodeURIComponent(updated.orderNumber)}`,
-        },
       }).catch(() => {});
     }
 

@@ -45,6 +45,7 @@ import {
   type PaymentMethodsConfig,
 } from "./lib/store-config.server";
 import { canonicalFor, SITE_URL } from "./lib/seo";
+import { renderPaymentConfirmationEmail } from "./lib/email-template";
 import { sitemapStaticPaths } from "./lib/seo-content";
 
 const TERMS_POLICY_SNAPSHOT = serializeLegalPolicy(termsPolicy);
@@ -829,24 +830,26 @@ async function api(request: Request) {
           : undefined;
 
       // Best-effort automatic confirmation email if SMTP is configured
+      const portalUrl = ipnActivationToken
+        ? `${url.origin}/account?activate=${encodeURIComponent(ipnActivationToken)}&order=${encodeURIComponent(order.orderNumber)}&email=${encodeURIComponent(order.email)}`
+        : `${url.origin}/account?order=${encodeURIComponent(order.orderNumber)}`;
+      const paidEmail = renderPaymentConfirmationEmail({
+        firstName: order.firstName,
+        orderNumber: order.orderNumber,
+        serviceName: order.items[0]?.serviceName ?? "Service",
+        amountLabel: `${order.currency} ${order.total.toFixed(2)}`,
+        statusLabel: "PAID",
+        ctaLabel: ipnActivationToken ? "Set Password & Open Order" : "Open Order & Chat",
+        portalUrl,
+        body: `Hi ${order.firstName},\n\nWe have automatically confirmed your PayHere payment of ${order.currency} ${order.total.toFixed(2)} for ${order.items[0]?.serviceName ?? "your service"} (Order ${order.orderNumber}${txRef ? `, Ref: ${txRef}` : ""}).\n\nOur team has started processing your order and you can message us directly inside your client portal.`,
+      });
       sendSmtpEmail({
         to: order.email,
-        subject: `Payment Confirmed — Order ${order.orderNumber}`,
-        text: `Hi ${order.firstName},\n\nWe have automatically confirmed your PayHere payment of ${order.currency} ${order.total.toFixed(2)} for ${order.items[0]?.serviceName ?? "your service"} (Order ${order.orderNumber}${txRef ? `, Ref: ${txRef}` : ""}).\n\nOur team has started processing your order and you can message us directly inside your client portal.`,
+        subject: paidEmail.subject,
+        text: paidEmail.text,
+        html: paidEmail.html,
         orderId: order.id,
         kind: "ORDER_PAID_AUTO",
-        template: {
-          eyebrow: "PAYMENT CONFIRMED",
-          headline: `Thank you, ${order.firstName}. Your order is confirmed.`,
-          orderNumber: order.orderNumber,
-          serviceName: order.items[0]?.serviceName ?? "Service",
-          amountLabel: `${order.currency} ${order.total.toFixed(2)}`,
-          statusLabel: "PAID",
-          ctaLabel: ipnActivationToken ? "Set Password & Open Order" : "Open Order & Chat",
-          ctaUrl: ipnActivationToken
-            ? `${url.origin}/account?activate=${encodeURIComponent(ipnActivationToken)}&order=${encodeURIComponent(order.orderNumber)}&email=${encodeURIComponent(order.email)}`
-            : `${url.origin}/account?order=${encodeURIComponent(order.orderNumber)}`,
-        },
       }).catch(() => {});
     }
 
