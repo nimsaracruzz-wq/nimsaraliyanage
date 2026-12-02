@@ -1,6 +1,7 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { motion } from "motion/react";
 import { useState } from "react";
+import { ArrowUpRight } from "lucide-react";
 import { Nav, Footer, Reveal, ease } from "@/components/site";
 import { getPublicBlogPostFn } from "@/lib/blog-fn";
 import { JsonLd } from "@/components/JsonLd";
@@ -202,7 +203,7 @@ function PostPage() {
               onClick={shareArticle}
               className="mb-10 inline-flex items-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-xs font-medium text-foreground transition hover:border-primary/40 hover:text-primary"
             >
-              <span aria-hidden="true">↗</span>
+              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
               {copied ? "Link copied" : "Share article"}
             </button>
           </motion.div>
@@ -270,7 +271,8 @@ function PostPage() {
                   >
                     <p className="font-mono text-[10px] text-primary">{rel.tag}</p>
                     <h3 className="mt-2 font-display text-2xl leading-snug text-foreground group-hover:text-primary">
-                      {rel.title} ↗
+                      {rel.title}
+                      <ArrowUpRight className="ml-1.5 inline h-5 w-5 align-baseline text-primary" aria-hidden="true" />
                     </h3>
                   </Link>
                 ))}
@@ -285,8 +287,9 @@ function PostPage() {
               Explore transparent packages or reach out directly to scope your project.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
-              <a href="/#services" className="inline-flex rounded-full bg-primary px-6 py-3 text-sm font-medium text-primary-foreground">
-                View services ↗
+              <a href="/#services" className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-medium text-primary-foreground">
+                View services
+                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
               </a>
               <a href="/#contact" className="inline-flex rounded-full border border-secondary-foreground/25 px-6 py-3 text-sm font-medium">
                 Inquire now

@@ -1,3 +1,4 @@
+import { ArrowUpRight } from "lucide-react";
 import { Footer, Nav, Reveal } from "@/components/site";
 import { JsonLd } from "@/components/JsonLd";
 import {
@@ -126,10 +127,10 @@ export function SeoContentPage({ page }: { page: SeoContentPageData }) {
                           <a
                             href={resource.href}
                             {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                            className="text-sm font-medium text-foreground underline decoration-primary/50 underline-offset-4 hover:text-primary"
+                            className="inline-flex items-center gap-1 text-sm font-medium text-foreground underline decoration-primary/50 underline-offset-4 hover:text-primary"
                           >
                             {resource.label}
-                            {external ? " ↗" : ""}
+                            {external ? <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" /> : null}
                           </a>
                         </li>
                       );
@@ -178,9 +179,10 @@ export function SeoContentPage({ page }: { page: SeoContentPageData }) {
                 <li key={link.href}>
                   <a
                     href={link.href}
-                    className="inline-flex min-h-10 items-center rounded-full border border-border bg-card px-4 py-2 text-sm text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-border bg-card px-4 py-2 text-sm text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
-                    {link.label} ↗
+                    {link.label}
+                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </a>
                 </li>
               ))}
@@ -201,9 +203,10 @@ export function SeoContentPage({ page }: { page: SeoContentPageData }) {
             </div>
             <a
               href="/#contact"
-              className="inline-flex min-h-12 items-center justify-center rounded-full bg-primary px-6 py-3 text-sm font-medium text-primary-foreground transition-transform hover:scale-[1.02] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-medium text-primary-foreground transition-transform hover:scale-[1.02] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              Contact Nimsara ↗
+              Contact Nimsara
+              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
             </a>
           </Reveal>
         </div>

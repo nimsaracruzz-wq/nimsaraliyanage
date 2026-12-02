@@ -1,5 +1,5 @@
 import { AnimatePresence, motion, useScroll, type Variants } from "motion/react";
-import { Facebook, Instagram, Menu, X, Youtube } from "lucide-react";
+import { ArrowUpRight, Facebook, Instagram, Menu, X, Youtube } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import signatureBlack from "@/assets/signature-black.png";
 
@@ -202,7 +202,7 @@ export function Nav() {
                       </span>
                     </span>
                     <span className="flex h-8 w-8 items-center justify-center rounded-full border border-border text-xs text-muted-foreground transition-colors group-hover:border-primary/40 group-hover:bg-primary group-hover:text-primary-foreground">
-                      ↗
+                      <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                     </span>
                   </a>
                 ))}

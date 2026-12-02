@@ -8,6 +8,7 @@ import {
   AnimatePresence,
 } from "motion/react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { ArrowUpRight } from "lucide-react";
 import Lenis from "lenis";
 import portrait from "@/assets/nimsara-portrait.webp";
 import signatureBlack from "@/assets/signature-black.png";
@@ -136,7 +137,7 @@ function Hero({ loaded }: { loaded: boolean }) {
               >
                 Explore my work
                 <span className="flex h-10 w-10 items-center justify-center rounded-full bg-primary text-primary-foreground transition-transform duration-500 group-hover:rotate-45">
-                  ↗
+                  <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                 </span>
               </a>
             </Magnetic>
@@ -454,7 +455,7 @@ function Services() {
                       )}
                     </div>
                     <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground transition-transform duration-500 group-hover:rotate-45">
-                      ↗
+                      <ArrowUpRight className="h-5 w-5" aria-hidden="true" />
                     </span>
                   </div>
                   <div>
@@ -563,37 +564,40 @@ function About() {
 
 function Insights({ latestPosts }: { latestPosts: BlogPost[] }) {
   return (
-    <section id="insights" className="px-4 py-28 sm:px-6">
-      <div className="mx-auto grid max-w-7xl gap-10 rounded-[2.5rem] bg-secondary p-8 text-secondary-foreground sm:p-14 lg:grid-cols-[1.1fr_0.9fr]">
-        <div>
+    <section id="insights" className="px-4 py-16 sm:px-6 sm:py-28">
+      <div className="mx-auto grid max-w-7xl gap-8 overflow-hidden rounded-3xl bg-secondary p-6 text-secondary-foreground sm:gap-10 sm:rounded-[2.5rem] sm:p-14 lg:grid-cols-[1.1fr_0.9fr]">
+        <div className="min-w-0">
           <SectionLabel n="04">Insights</SectionLabel>
-          <h2 className="font-display text-5xl leading-[0.95] sm:text-7xl">
+          <h2 className="font-display text-4xl leading-[0.98] sm:text-6xl lg:text-7xl">
             Ideas, experiences & <span className="italic text-primary">perspectives</span>
           </h2>
           {latestPosts.length > 0 && (
-            <div className="mt-8 space-y-2.5 border-t border-secondary-foreground/15 pt-6">
+            <div className="mt-6 space-y-2 border-t border-secondary-foreground/15 pt-5 sm:mt-8 sm:space-y-2.5 sm:pt-6">
               {latestPosts.map((post) => (
                 <a
                   key={post.slug}
                   href={`/blog/${encodeURIComponent(post.slug)}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group flex items-center justify-between gap-3 rounded-xl py-1.5 text-sm text-secondary-foreground/80 transition hover:text-primary"
+                  className="group flex min-w-0 items-start justify-between gap-3 rounded-xl py-1.5 text-sm leading-snug text-secondary-foreground/80 transition hover:text-primary sm:items-center"
                 >
-                  <span className="truncate">{post.title}</span>
-                  <span className="shrink-0 font-mono text-xs text-primary transition-transform group-hover:translate-x-0.5">
-                    ↗
+                  <span className="min-w-0 flex-1 break-words sm:truncate">{post.title}</span>
+                  <span className="shrink-0 pt-0.5 text-primary transition-transform group-hover:translate-x-0.5 sm:pt-0">
+                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </span>
                 </a>
               ))}
             </div>
           )}
         </div>
-        <div className="flex flex-col justify-end">
-          <p className="mb-8 max-w-md text-lg opacity-70">
+        <div className="flex min-w-0 flex-col justify-end">
+          <p className="mb-6 max-w-md text-base leading-relaxed opacity-70 sm:mb-8 sm:text-lg">
             Thoughts and experiences across entrepreneurship, digital marketing, technology, business development and digital innovation.
           </p>
-          <a href="/blog" className="inline-flex w-fit rounded-full bg-primary px-6 py-3 text-sm text-primary-foreground">Explore insights ↗</a>
+          <a href="/blog" className="inline-flex w-fit items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm text-primary-foreground">
+            Explore insights
+            <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+          </a>
         </div>
       </div>
     </section>

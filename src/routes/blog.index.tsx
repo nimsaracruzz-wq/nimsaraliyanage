@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { motion } from "motion/react";
 import { useMemo, useState } from "react";
+import { ArrowUpRight } from "lucide-react";
 import { Nav, Footer, Reveal, ease } from "@/components/site";
 import { getPublicBlogDataFn } from "@/lib/blog-fn";
 
@@ -144,7 +145,7 @@ function Blog() {
                         <p className="mb-6 line-clamp-3 text-sm opacity-75">{p.excerpt}</p>
                         <div className="flex items-center justify-between">
                           <span className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-primary text-primary-foreground transition-transform duration-500 group-hover:rotate-45">
-                            ↗
+                            <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                           </span>
                           <span className="font-mono text-[10px] uppercase tracking-wider opacity-60">
                             Opens new tab
