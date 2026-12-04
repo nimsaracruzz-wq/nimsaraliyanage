@@ -10,6 +10,7 @@ import {
   isVerifiedPayHereNotification,
   verifyOrderStatusToken,
 } from "./lib/payhere.server";
+import { isHttpsRequest } from "./lib/admin-auth.server";
 import { handleAdminAndPublicApi } from "./lib/admin-api.server";
 import { handleCustomerAccountApi } from "./lib/customer-api.server";
 import {
@@ -135,15 +136,22 @@ async function api(request: Request) {
   if (url.pathname === "/sitemap.xml" && request.method === "GET") {
     const posts = await getBlogPosts();
     const published = posts.filter((p) => p.status === "PUBLISHED" && !p.seo?.noIndex);
-    const urls: Array<{ loc: string; lastmod?: string }> = [
+    const today = new Date().toISOString().slice(0, 10);
+    const legalPaths = new Set(["/privacy-policy", "/terms-and-conditions", "/refund-policy"]);
+    const urls: Array<{ loc: string; lastmod?: string; changefreq: string; priority: string }> = [
       ...sitemapStaticPaths.map((path) => ({
         loc: new URL(path, `${SITE_URL}/`).toString(),
+        lastmod: today,
+        changefreq: path === "/" || path === "/blog" ? "weekly" : legalPaths.has(path) ? "yearly" : "monthly",
+        priority: path === "/" ? "1.0" : legalPaths.has(path) ? "0.4" : "0.9",
       })),
       ...published.map((p) => ({
         loc:
           canonicalFor(`/blog/${encodeURIComponent(p.slug)}`, p.seo?.canonicalUrl) ??
           new URL(`/blog/${encodeURIComponent(p.slug)}`, `${SITE_URL}/`).toString(),
         lastmod: p.updatedAtIso || p.publishedAtIso,
+        changefreq: "monthly",
+        priority: "0.8",
       })),
     ];
     const escapeXml = (value: string) =>
@@ -152,7 +160,7 @@ async function api(request: Request) {
       .map((item) => {
         const lastmod = item.lastmod ? new Date(item.lastmod) : null;
         const date = lastmod && !Number.isNaN(lastmod.getTime()) ? lastmod.toISOString().slice(0, 10) : null;
-        return `  <url>\n    <loc>${escapeXml(item.loc)}</loc>${date ? `\n    <lastmod>${date}</lastmod>` : ""}\n  </url>`;
+        return `  <url>\n    <loc>${escapeXml(item.loc)}</loc>${date ? `\n    <lastmod>${date}</lastmod>` : ""}\n    <changefreq>${item.changefreq}</changefreq>\n    <priority>${item.priority}</priority>\n  </url>`;
       })
       .join("\n")}\n</urlset>\n`;
     return new Response(xml, {
@@ -165,7 +173,11 @@ async function api(request: Request) {
     const body = [
       "User-agent: *",
       "Allow: /",
+      "Allow: /blog/",
+      "Allow: /llms.txt",
       "Disallow: /api/",
+      "Disallow: /account",
+      "Disallow: /checkout",
       "",
       `Sitemap: ${SITE_URL}/sitemap.xml`,
     ].join("\n");
@@ -182,7 +194,7 @@ async function api(request: Request) {
   if (customerDelegated) return customerDelegated;
 
   if (url.pathname === "/api/checkout" && request.method === "POST") {
-    const parsed = checkoutSchema.safeParse(await request.json());
+    const parsed = checkoutSchema.safeParse(await request.json().catch(() => null));
     if (!parsed.success) {
       const consentIssue = parsed.error.issues.find((issue) => issue.path[0] === "termsAccepted");
       return Response.json(
@@ -259,8 +271,10 @@ async function api(request: Request) {
       return Response.json({ error: riskCheck.error }, { status: riskCheck.status });
     }
 
+    // Security: only allow setting a password directly at checkout for brand-new emails
+    // so an unauthenticated guest cannot claim an existing unactivated customer's orders.
     const canSetPasswordAtCheckout = Boolean(
-      input.accountPassword && !signedInCustomer && (!existingCustomer || !existingCustomer.passwordHash),
+      input.accountPassword && !signedInCustomer && !existingCustomer,
     );
     const newPasswordHash = canSetPasswordAtCheckout && input.accountPassword
       ? await hashPassword(input.accountPassword)
@@ -893,23 +907,84 @@ function isH3SwallowedErrorBody(body: string): boolean {
   }
 }
 
+function verifySameOriginForMutation(request: Request): Response | null {
+  const method = request.method.toUpperCase();
+  if (method === "GET" || method === "HEAD" || method === "OPTIONS") return null;
+  const url = new URL(request.url);
+  if (!url.pathname.startsWith("/api/admin/") && !url.pathname.startsWith("/api/account/")) {
+    return null;
+  }
+  const origin = request.headers.get("origin");
+  if (!origin) return null;
+  const host = request.headers.get("x-forwarded-host") || request.headers.get("host") || url.host;
+  try {
+    const parsedOrigin = new URL(origin);
+    if (parsedOrigin.host.toLowerCase() !== host.toLowerCase()) {
+      return Response.json({ error: "Cross-origin request blocked." }, { status: 403 });
+    }
+  } catch {
+    return Response.json({ error: "Invalid request origin." }, { status: 403 });
+  }
+  return null;
+}
+
+function applySecurityHeaders(request: Request, response: Response): Response {
+  const headers = new Headers(response.headers);
+  const url = new URL(request.url);
+
+  headers.set("x-content-type-options", "nosniff");
+  headers.set("x-frame-options", "DENY");
+  headers.set("referrer-policy", "strict-origin-when-cross-origin");
+  headers.set("permissions-policy", "camera=(), microphone=(), geolocation=(), payment=(self)");
+  if (!headers.has("content-security-policy")) {
+    headers.set(
+      "content-security-policy",
+      "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self' https://www.payhere.lk https://sandbox.payhere.lk;",
+    );
+  }
+  if (isHttpsRequest(request)) {
+    headers.set("strict-transport-security", "max-age=31536000; includeSubDomains");
+  }
+  if (
+    url.pathname.startsWith("/api/") ||
+    url.pathname.startsWith("/adminpp") ||
+    url.pathname.startsWith("/account")
+  ) {
+    headers.set("cache-control", "no-store, private");
+    headers.set("x-robots-tag", "noindex, nofollow");
+  }
+
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
+}
+
 // Hosting compresses every response at the edge. Never compress a body (gzip, brotli,
 // CompressionStream) or set content-encoding here or in a server route: the body gets encoded
 // twice and renders garbled.
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {
+      const csrfBlocked = verifySameOriginForMutation(request);
+      if (csrfBlocked) return applySecurityHeaders(request, csrfBlocked);
+
       const apiResponse = await api(request);
-      if (apiResponse) return apiResponse;
+      if (apiResponse) return applySecurityHeaders(request, apiResponse);
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
-      return await normalizeCatastrophicSsrResponse(response);
+      const normalized = await normalizeCatastrophicSsrResponse(response);
+      return applySecurityHeaders(request, normalized);
     } catch (error) {
       console.error(error);
-      return new Response(renderErrorPage(), {
-        status: 500,
-        headers: { "content-type": "text/html; charset=utf-8" },
-      });
+      return applySecurityHeaders(
+        request,
+        new Response(renderErrorPage(), {
+          status: 500,
+          headers: { "content-type": "text/html; charset=utf-8" },
+        }),
+      );
     }
   },
 };

@@ -6,6 +6,7 @@ import {
   clearCustomerSessionCookie,
   consumeActivationTokenAndSetPassword,
   consumePasswordResetToken,
+  createActivationToken,
   createCustomerSession,
   createPasswordResetToken,
   destroyCustomerSession,
@@ -16,10 +17,11 @@ import {
   verifyPassword,
 } from "./customer-auth.server";
 import { createOrderStatusToken, createPayHerePayment } from "./payhere.server";
-import { validateUniqueBankSlipReference } from "./antifraud.server";
+import { checkAuthRateLimit, validateUniqueBankSlipReference } from "./antifraud.server";
 import { getPaymentMethodsConfig, sendSmtpEmail } from "./store-config.server";
 import { EMAIL_SITE_URL } from "./email-config";
 import {
+  renderEmailVerificationEmail,
   renderPasswordChangedEmail,
   renderPasswordResetEmail,
   renderRegistrationConfirmationEmail,
@@ -228,6 +230,8 @@ export async function handleCustomerAccountApi(request: Request): Promise<Respon
   }
 
   if (path === "/api/account/activate" && method === "POST") {
+    const rate = checkAuthRateLimit({ request, scope: "customer_activate", maxAttempts: 10 });
+    if (!rate.allowed) return Response.json({ error: rate.error }, { status: 429 });
     const schema = z.object({
       token: z.string().min(16).max(128),
       password: z.string().min(8, "Password must be at least 8 characters.").max(128),
@@ -273,6 +277,8 @@ export async function handleCustomerAccountApi(request: Request): Promise<Respon
   }
 
   if (path === "/api/account/forgot-password" && method === "POST") {
+    const rate = checkAuthRateLimit({ request, scope: "customer_forgot_pw", maxAttempts: 6 });
+    if (!rate.allowed) return Response.json({ error: rate.error }, { status: 429 });
     const schema = z.object({ email: z.string().trim().email("Enter a valid email address.").max(320) });
     const parsed = schema.safeParse(await request.json().catch(() => null));
     if (!parsed.success) {
@@ -330,6 +336,8 @@ export async function handleCustomerAccountApi(request: Request): Promise<Respon
   }
 
   if (path === "/api/account/reset-password" && method === "POST") {
+    const rate = checkAuthRateLimit({ request, scope: "customer_reset_pw", maxAttempts: 10 });
+    if (!rate.allowed) return Response.json({ error: rate.error }, { status: 429 });
     const schema = z.object({
       token: z.string().min(16).max(128),
       password: z.string().min(8, "Password must be at least 8 characters.").max(128),
@@ -374,6 +382,8 @@ export async function handleCustomerAccountApi(request: Request): Promise<Respon
   }
 
   if (path === "/api/account/register" && method === "POST") {
+    const rate = checkAuthRateLimit({ request, scope: "customer_register", maxAttempts: 10 });
+    if (!rate.allowed) return Response.json({ error: rate.error }, { status: 429 });
     const parsed = registerSchema.safeParse(await request.json().catch(() => null));
     if (!parsed.success) {
       return Response.json(
@@ -396,36 +406,47 @@ export async function handleCustomerAccountApi(request: Request): Promise<Respon
       );
     }
 
+    // Security: never allow unauthenticated registration to directly claim an
+    // existing unactivated guest customer record and immediately view prior orders.
+    // Send a signed activation link to the email owner instead.
+    if (existing && !existing.passwordHash) {
+      const activationToken = await createActivationToken(existing.id);
+      const verifyUrl = `${EMAIL_SITE_URL}/account?activate=${encodeURIComponent(activationToken)}&email=${encodeURIComponent(normalizedEmail)}`;
+      const verifyEmail = renderEmailVerificationEmail({
+        firstName: existing.firstName || firstName,
+        verifyUrl,
+      });
+      sendSmtpEmail({
+        to: normalizedEmail,
+        subject: verifyEmail.subject,
+        text: verifyEmail.text,
+        html: verifyEmail.html,
+        kind: "ACCOUNT_ACTIVATION_VERIFY",
+      }).catch(() => {});
+
+      return Response.json(
+        {
+          error:
+            "We found an existing order history for this email. For your security, we sent a verification link to your inbox so you can safely set your password.",
+        },
+        { status: 202 },
+      );
+    }
+
     const passwordHash = await hashPassword(password);
-    const customer = existing
-      ? await prisma.customer.update({
-          where: { id: existing.id },
-          data: {
-            firstName,
-            lastName,
-            phoneE164: parsedPhone.number,
-            passwordHash,
-            profile: {
-              upsert: {
-                create: { countryCode: country },
-                update: { countryCode: country },
-              },
-            },
-          },
-        })
-      : await prisma.customer.create({
-          data: {
-            email: normalizedEmail,
-            firstName,
-            lastName,
-            phoneE164: parsedPhone.number,
-            passwordHash,
-            role: "CUSTOMER",
-            profile: {
-              create: { countryCode: country },
-            },
-          },
-        });
+    const customer = await prisma.customer.create({
+      data: {
+        email: normalizedEmail,
+        firstName,
+        lastName,
+        phoneE164: parsedPhone.number,
+        passwordHash,
+        role: "CUSTOMER",
+        profile: {
+          create: { countryCode: country },
+        },
+      },
+    });
 
     await linkGuestOrders(customer.id, normalizedEmail);
     const token = await createCustomerSession(customer.id);
@@ -453,6 +474,8 @@ export async function handleCustomerAccountApi(request: Request): Promise<Respon
   }
 
   if (path === "/api/account/login" && method === "POST") {
+    const ipRate = checkAuthRateLimit({ request, scope: "customer_login_ip", maxAttempts: 20 });
+    if (!ipRate.allowed) return Response.json({ error: ipRate.error }, { status: 429 });
     const parsed = loginSchema.safeParse(await request.json().catch(() => null));
     if (!parsed.success) {
       return Response.json(
@@ -461,15 +484,16 @@ export async function handleCustomerAccountApi(request: Request): Promise<Respon
       );
     }
     const normalizedEmail = parsed.data.email.toLowerCase();
+    const acctRate = checkAuthRateLimit({
+      request,
+      scope: "customer_login_acct",
+      identifier: normalizedEmail,
+      maxAttempts: 12,
+    });
+    if (!acctRate.allowed) return Response.json({ error: acctRate.error }, { status: 429 });
     const customer = await prisma.customer.findUnique({ where: { email: normalizedEmail } });
-    if (!customer) {
+    if (!customer || !customer.passwordHash) {
       return Response.json({ error: "Invalid email or password." }, { status: 401 });
-    }
-    if (!customer.passwordHash) {
-      return Response.json(
-        { error: "No password is set for this email yet. Switch to Create Account with this email to activate your login and view your orders." },
-        { status: 400 },
-      );
     }
     const ok = await verifyPassword(parsed.data.password, customer.passwordHash);
     if (!ok) {

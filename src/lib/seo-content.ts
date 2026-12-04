@@ -35,9 +35,9 @@ export type SeoContentPageData = {
 };
 
 export const homePageMetadata = {
-  title: "Nimsara Liyanage | Entrepreneur & Digital Marketer",
+  title: "Nimsara Liyanage | Sri Lankan Entrepreneur, Digital Marketing, SEO & Social Media Recovery",
   description:
-    "Discover Nimsara Liyanage, a Sri Lankan entrepreneur and digital marketer exploring technology, account recovery support, digital strategy and innovation.",
+    "Official website of Nimsara Liyanage — Sri Lankan digital entrepreneur offering social media account recovery assistance, SEO services, digital marketing, Next.js web development, e-commerce consulting, and personal branding.",
 };
 
 export const blogPageMetadata = {

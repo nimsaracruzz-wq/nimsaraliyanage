@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { z } from "zod";
 import { prisma } from "./db.server";
 import { renderPaymentConfirmationEmail } from "./email-template";
-import { checkCouponRateLimit } from "./antifraud.server";
+import { checkAuthRateLimit, checkCouponRateLimit, getClientIp, logSecurityEvent } from "./antifraud.server";
 import {
   buildSessionCookie,
   clearSessionCookie,
@@ -279,6 +279,13 @@ export async function handleAdminAndPublicApi(request: Request): Promise<Respons
   }
 
   if (path === "/api/admin/login" && method === "POST") {
+    const ipRate = checkAuthRateLimit({ request, scope: "admin_login_ip", maxAttempts: 12 });
+    if (!ipRate.allowed) {
+      return Response.json(
+        { error: ipRate.error ?? "Too many login attempts." },
+        { status: 429, headers: ipRate.retryAfterSec ? { "retry-after": String(ipRate.retryAfterSec) } : {} },
+      );
+    }
     const schema = z.object({
       email: z.string().trim().email().max(320),
       password: z.string().min(1).max(128),
@@ -287,14 +294,45 @@ export async function handleAdminAndPublicApi(request: Request): Promise<Respons
     if (!parsed.success) {
       return Response.json({ error: "Enter a valid email and password." }, { status: 400 });
     }
+    const normalizedEmail = parsed.data.email.toLowerCase();
+    const accountRate = checkAuthRateLimit({
+      request,
+      scope: "admin_login_acct",
+      identifier: normalizedEmail,
+      maxAttempts: 8,
+    });
+    if (!accountRate.allowed) {
+      await logSecurityEvent({
+        action: "ADMIN_LOGIN_RATE_LIMITED",
+        entityType: "AdminAuth",
+        entityId: normalizedEmail,
+        metadata: { clientIp: getClientIp(request) },
+      });
+      return Response.json(
+        { error: accountRate.error ?? "Too many login attempts." },
+        { status: 429, headers: accountRate.retryAfterSec ? { "retry-after": String(accountRate.retryAfterSec) } : {} },
+      );
+    }
     const admin = await prisma.customer.findUnique({
-      where: { email: parsed.data.email.toLowerCase() },
+      where: { email: normalizedEmail },
     });
     if (!admin || admin.role !== "ADMIN" || !admin.passwordHash) {
+      await logSecurityEvent({
+        action: "ADMIN_LOGIN_FAILED",
+        entityType: "AdminAuth",
+        entityId: normalizedEmail,
+        metadata: { clientIp: getClientIp(request) },
+      });
       return Response.json({ error: "Invalid administrator credentials." }, { status: 401 });
     }
     const valid = await verifyPassword(parsed.data.password, admin.passwordHash);
     if (!valid) {
+      await logSecurityEvent({
+        action: "ADMIN_LOGIN_FAILED",
+        entityType: "AdminAuth",
+        entityId: normalizedEmail,
+        metadata: { clientIp: getClientIp(request) },
+      });
       return Response.json({ error: "Invalid administrator credentials." }, { status: 401 });
     }
     const token = await createAdminSession(admin.id);
@@ -1228,7 +1266,7 @@ export async function handleAdminAndPublicApi(request: Request): Promise<Respons
             headline: "Your 2026 email dispatch is live.",
             statusLabel: "SMTP READY",
             ctaLabel: "Open Admin Studio",
-            ctaUrl: `${url.origin}/admin`,
+            ctaUrl: `${url.origin}/adminpp`,
           },
         });
         if (!sendRes.ok) return Response.json({ error: sendRes.error }, { status: 500 });

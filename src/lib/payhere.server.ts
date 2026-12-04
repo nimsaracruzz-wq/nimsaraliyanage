@@ -1,4 +1,4 @@
-import { createHash, createHmac, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 
 type PaymentInput = {
   orderId: string;
@@ -20,8 +20,18 @@ function md5(value: string) {
   return createHash("md5").update(value, "utf8").digest("hex").toUpperCase();
 }
 
+const EPHEMERAL_DEV_SECRET = randomBytes(32).toString("hex");
+
 function getTokenSecret(): string {
-  return process.env["PAYHERE_MERCHANT_SECRET"] || process.env["DATABASE_URL"] || "nl-checkout-session-secret";
+  const configured =
+    process.env["SESSION_SECRET"]?.trim() ||
+    process.env["PAYHERE_MERCHANT_SECRET"]?.trim() ||
+    process.env["DATABASE_URL"]?.trim();
+  if (configured) return configured;
+  if (process.env["NODE_ENV"] === "production") {
+    throw new Error("SESSION_SECRET or PAYHERE_MERCHANT_SECRET must be configured in production.");
+  }
+  return EPHEMERAL_DEV_SECRET;
 }
 
 export function createOrderStatusToken(orderNumber: string, email: string): string {

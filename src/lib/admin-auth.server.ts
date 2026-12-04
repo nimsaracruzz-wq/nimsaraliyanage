@@ -17,13 +17,35 @@ export function parseCookieHeader(header: string | null): Record<string, string>
     if (idx === -1) continue;
     const key = part.slice(0, idx).trim();
     const value = part.slice(idx + 1).trim();
-    if (key) out[key] = decodeURIComponent(value);
+    if (!key) continue;
+    try {
+      out[key] = decodeURIComponent(value);
+    } catch {
+      out[key] = value;
+    }
   }
   return out;
 }
 
+export function isHttpsRequest(request: Request): boolean {
+  try {
+    const parsed = new URL(request.url);
+    if (parsed.protocol === "https:") return true;
+    const fwdProto = request.headers.get("x-forwarded-proto")?.split(",")[0]?.trim().toLowerCase();
+    if (fwdProto === "https") return true;
+    const isLocalhost =
+      parsed.hostname === "localhost" ||
+      parsed.hostname === "127.0.0.1" ||
+      parsed.hostname === "0.0.0.0" ||
+      parsed.hostname === "::1";
+    return process.env["NODE_ENV"] === "production" && !isLocalhost;
+  } catch {
+    return process.env["NODE_ENV"] === "production";
+  }
+}
+
 export function buildCookieString(name: string, token: string, request: Request, maxAgeSeconds = SESSION_TTL_DAYS * 24 * 60 * 60): string {
-  const isHttps = new URL(request.url).protocol === "https:";
+  const isHttps = isHttpsRequest(request);
   return `${name}=${encodeURIComponent(token)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAgeSeconds}${isHttps ? "; Secure" : ""}`;
 }
 

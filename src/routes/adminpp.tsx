@@ -37,7 +37,7 @@ import type {
   SmtpConfigMasked,
 } from "@/components/admin/types";
 
-export const Route = createFileRoute("/admin")({
+export const Route = createFileRoute("/adminpp")({
   head: () =>
     createSeoHead({
       title: "Admin Workspace | Nimsara Liyanage",

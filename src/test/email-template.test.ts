@@ -29,7 +29,33 @@ describe("monochrome SMTP email templates", () => {
     }
   });
 
-  it("renders the password reset template with exact brand identity and no legacy colors", () => {
+  it("isolates Gmail-safe responsive CSS from dark-mode and Outlook attribute selectors", () => {
+    const { html } = renderPasswordResetEmail({
+      firstName: "Isuru",
+      resetUrl: "https://nimsaraliyanage.com/account?reset=tok_123",
+    });
+
+    const styleBlocks = [...html.matchAll(/<style type="text\/css">([\s\S]*?)<\/style>/g)].map(
+      (m) => m[1],
+    );
+    expect(styleBlocks.length).toBe(3);
+
+    // Block 1: Gmail-safe responsive block must NOT contain :root, prefers-color-scheme, or [data-ogsc]
+    expect(styleBlocks[0]).toContain("@media only screen and (max-width: 620px)");
+    expect(styleBlocks[0]).not.toContain(":root");
+    expect(styleBlocks[0]).not.toContain("prefers-color-scheme");
+    expect(styleBlocks[0]).not.toContain("[data-ogsc]");
+    expect(styleBlocks[0]).not.toContain("[data-ogsb]");
+
+    // Block 2: prefers-color-scheme dark mode
+    expect(styleBlocks[1]).toContain("prefers-color-scheme: dark");
+
+    // Block 3: Outlook attribute selectors isolated
+    expect(styleBlocks[2]).toContain("[data-ogsc]");
+    expect(styleBlocks[2]).toContain("[data-ogsb]");
+  });
+
+  it("renders the password reset template with exact brand identity and dark/light Gmail safety", () => {
     const resetUrl =
       "https://nimsaraliyanage.com/account?reset=tok_abc1234567890&email=isuru%40example.com";
     const { subject, text, html } = renderPasswordResetEmail({
@@ -52,14 +78,9 @@ describe("monochrome SMTP email templates", () => {
     expect(html).toContain("contact@nimsaraliyanage.com");
     expect(html).toContain("Build  \u00B7  Innovate  \u00B7  Grow");
 
-    // Signature & social PNGs hosted over HTTPS (never localhost)
-    expect(html).toContain("https://nimsaraliyanage.com/email/signature-black.png");
+    // Always-visible white PNG brand marks on dark surfaces (safe under Gmail iOS forced inversion)
     expect(html).toContain("https://nimsaraliyanage.com/email/signature-white.png");
-    expect(html).toContain("https://nimsaraliyanage.com/favicon.png");
-    expect(html).toContain("https://nimsaraliyanage.com/email/favlogo-white.png");
-    expect(html).toContain('class="favlogo-light"');
-    expect(html).toContain('class="favlogo-dark"');
-    expect(html).not.toContain("nl-watermark.png");
+    expect(html).not.toContain("favlogo-white.png");
     expect(html).toContain("https://nimsaraliyanage.com/email/icon-instagram-white.png");
     expect(html).toContain("https://nimsaraliyanage.com/email/icon-globe-white.png");
     expect(html).toContain("https://www.instagram.com/nimsara_liyanage");
@@ -74,23 +95,8 @@ describe("monochrome SMTP email templates", () => {
 
     // Dark mode & Outlook VML markers
     expect(html).toContain('name="color-scheme" content="light dark"');
-    expect(html).toContain("prefers-color-scheme: dark");
-    expect(html).toContain("[data-ogsc]");
-    expect(html).toContain("[data-ogsb]");
-    expect(html).toContain("[data-ogsc] .favlogo-light");
-    expect(html).toContain("[data-ogsc] .favlogo-dark");
     expect(html).toContain("#F1F0EC");
     expect(html).toContain("#F8F7F4");
-    expect(html).toContain(".email-bg {\n        background-color: #000000 !important;");
-    expect(html).toContain(
-      "[data-ogsc] .email-bg, [data-ogsb] .email-bg { background-color: #000000 !important; }",
-    );
-    expect(html).toContain(
-      "[data-ogsc] .email-footer, [data-ogsb] .email-footer { background-color: #000000 !important; }",
-    );
-    expect(html).not.toContain("background-color: #101010 !important");
-    expect(html).not.toContain("background-color: #191919 !important");
-    expect(html).not.toContain("background-color: #222222 !important");
     expect(html).toContain("v:roundrect");
   });
 
@@ -150,7 +156,6 @@ describe("monochrome SMTP email templates", () => {
 
     for (const tpl of templates) {
       expect(tpl.subject.length).toBeGreaterThan(5);
-      expect(tpl.html).toContain("signature-black.png");
       expect(tpl.html).toContain("signature-white.png");
       expect(tpl.html).not.toMatch(/#CE5626|<script/i);
     }

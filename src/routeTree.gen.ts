@@ -12,7 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AccountRouteImport } from './routes/account'
-import { Route as AdminRouteImport } from './routes/admin'
+import { Route as AdminppRouteImport } from './routes/adminpp'
 import { Route as BrandingRouteImport } from './routes/branding'
 import { Route as CheckoutRouteImport } from './routes/checkout'
 import { Route as DigitalMarketingSriLankaRouteImport } from './routes/digital-marketing-sri-lanka'
@@ -42,9 +42,9 @@ const AccountRoute = AccountRouteImport.update({
   path: '/account',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AdminRoute = AdminRouteImport.update({
-  id: '/admin',
-  path: '/admin',
+const AdminppRoute = AdminppRouteImport.update({
+  id: '/adminpp',
+  path: '/adminpp',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BrandingRoute = BrandingRouteImport.update({
@@ -120,7 +120,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/account': typeof AccountRoute
-  '/admin': typeof AdminRoute
+  '/adminpp': typeof AdminppRoute
   '/branding': typeof BrandingRoute
   '/checkout': typeof CheckoutRoute
   '/digital-marketing-sri-lanka': typeof DigitalMarketingSriLankaRoute
@@ -139,7 +139,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/account': typeof AccountRoute
-  '/admin': typeof AdminRoute
+  '/adminpp': typeof AdminppRoute
   '/branding': typeof BrandingRoute
   '/checkout': typeof CheckoutRoute
   '/digital-marketing-sri-lanka': typeof DigitalMarketingSriLankaRoute
@@ -159,7 +159,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/account': typeof AccountRoute
-  '/admin': typeof AdminRoute
+  '/adminpp': typeof AdminppRoute
   '/branding': typeof BrandingRoute
   '/checkout': typeof CheckoutRoute
   '/digital-marketing-sri-lanka': typeof DigitalMarketingSriLankaRoute
@@ -180,7 +180,7 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/account'
-    | '/admin'
+    | '/adminpp'
     | '/branding'
     | '/checkout'
     | '/digital-marketing-sri-lanka'
@@ -199,7 +199,7 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/account'
-    | '/admin'
+    | '/adminpp'
     | '/branding'
     | '/checkout'
     | '/digital-marketing-sri-lanka'
@@ -218,7 +218,7 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/account'
-    | '/admin'
+    | '/adminpp'
     | '/branding'
     | '/checkout'
     | '/digital-marketing-sri-lanka'
@@ -238,7 +238,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
   AccountRoute: typeof AccountRoute
-  AdminRoute: typeof AdminRoute
+  AdminppRoute: typeof AdminppRoute
   BrandingRoute: typeof BrandingRoute
   CheckoutRoute: typeof CheckoutRoute
   DigitalMarketingSriLankaRoute: typeof DigitalMarketingSriLankaRoute
@@ -277,11 +277,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AccountRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/admin': {
-      id: '/admin'
-      path: '/admin'
-      fullPath: '/admin'
-      preLoaderRoute: typeof AdminRouteImport
+    '/adminpp': {
+      id: '/adminpp'
+      path: '/adminpp'
+      fullPath: '/adminpp'
+      preLoaderRoute: typeof AdminppRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/branding': {
@@ -382,7 +382,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
   AccountRoute: AccountRoute,
-  AdminRoute: AdminRoute,
+  AdminppRoute: AdminppRoute,
   BrandingRoute: BrandingRoute,
   CheckoutRoute: CheckoutRoute,
   DigitalMarketingSriLankaRoute: DigitalMarketingSriLankaRoute,

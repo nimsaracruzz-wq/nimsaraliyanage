@@ -845,8 +845,8 @@ function Checkout() {
                   >
                     <RefreshCw className="h-3.5 w-3.5" /> Check Payment Status
                   </button>
-                  <a href="/admin" className="rounded-full border border-border px-5 py-3 text-xs font-medium">
-                    View in Admin Panel
+                  <a href="/account" className="rounded-full border border-border px-5 py-3 text-xs font-medium">
+                    View in Client Portal
                   </a>
                 </div>
               </>

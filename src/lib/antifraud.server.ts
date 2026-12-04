@@ -19,6 +19,43 @@ const DISPOSABLE_DOMAINS = new Set([
 ]);
 
 const couponBucket = new Map<string, { count: number; resetAt: number }>();
+const authRateBuckets = new Map<string, { count: number; resetAt: number }>();
+
+function pruneBucket(bucket: Map<string, { count: number; resetAt: number }>, now: number) {
+  if (bucket.size < 2000) return;
+  for (const [key, entry] of bucket.entries()) {
+    if (entry.resetAt < now) bucket.delete(key);
+  }
+}
+
+export function checkAuthRateLimit(params: {
+  request: Request;
+  scope: string;
+  identifier?: string;
+  maxAttempts: number;
+  windowMs?: number;
+}): { allowed: boolean; retryAfterSec?: number; error?: string } {
+  const ip = getClientIp(params.request);
+  const windowMs = params.windowMs ?? 15 * 60 * 1000;
+  const now = Date.now();
+  pruneBucket(authRateBuckets, now);
+  const key = `${params.scope}:${ip}:${(params.identifier ?? "").trim().toLowerCase()}`;
+  const entry = authRateBuckets.get(key);
+  if (!entry || entry.resetAt < now) {
+    authRateBuckets.set(key, { count: 1, resetAt: now + windowMs });
+    return { allowed: true };
+  }
+  if (entry.count >= params.maxAttempts) {
+    const retryAfterSec = Math.max(1, Math.ceil((entry.resetAt - now) / 1000));
+    return {
+      allowed: false,
+      retryAfterSec,
+      error: "Too many attempts. Please wait a few minutes and try again.",
+    };
+  }
+  entry.count += 1;
+  return { allowed: true };
+}
 
 export type OrderRiskAssessment = {
   score: number;
@@ -62,6 +99,7 @@ export async function generateUniqueShortOrderNumber(): Promise<string> {
 export function checkCouponRateLimit(request: Request): { allowed: boolean; error?: string } {
   const ip = getClientIp(request);
   const now = Date.now();
+  pruneBucket(couponBucket, now);
   const entry = couponBucket.get(ip);
   if (!entry || entry.resetAt < now) {
     couponBucket.set(ip, { count: 1, resetAt: now + 5 * 60 * 1000 });

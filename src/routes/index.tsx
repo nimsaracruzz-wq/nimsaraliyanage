@@ -16,33 +16,55 @@ import { Nav, Footer, Reveal, ease, EMAIL, PHONE, WHATSAPP } from "@/components/
 import { Preloader } from "@/components/preloader";
 import { getHomeSeoAndInsightsFn } from "@/lib/blog-fn";
 import type { BlogPost } from "@/lib/posts";
+import { JsonLd } from "@/components/JsonLd";
+import { DEFAULT_SOCIAL_IMAGE, homeJsonLdGraph, PRIMARY_SEO_KEYWORDS } from "@/lib/seo";
 
 export const Route = createFileRoute("/")({
   loader: () => getHomeSeoAndInsightsFn(),
   head: ({ loaderData }) => {
     const seo = loaderData?.siteSeo;
     const base = (seo?.canonicalBaseUrl || "https://nimsaraliyanage.com").replace(/\/+$/, "");
-    const title = seo?.siteTitle || "Nimsara Liyanage — Entrepreneur & Digital Marketer";
+    const title =
+      seo?.siteTitle ||
+      "Nimsara Liyanage | Sri Lankan Entrepreneur, Digital Marketing, SEO & Social Media Recovery";
     const description =
       seo?.siteDescription ||
-      "Social media consultancy, branding and digital marketing from Negombo, Sri Lanka. Account recovery and e-biz consultation.";
+      "Official website of Nimsara Liyanage — Sri Lankan entrepreneur & digital marketer offering social media account recovery assistance, SEO services, web development, e-commerce consulting, and personal branding.";
+    const ogImage = seo?.defaultOgImage || DEFAULT_SOCIAL_IMAGE;
     return {
       meta: [
         { title },
         { name: "description", content: description },
-        ...(seo?.siteKeywords ? [{ name: "keywords", content: seo.siteKeywords }] : []),
-        { name: "robots", content: "index, follow, max-image-preview:large" },
+        { name: "keywords", content: seo?.siteKeywords || PRIMARY_SEO_KEYWORDS },
+        { name: "author", content: "Nimsara Liyanage" },
+        { name: "geo.region", content: "LK" },
+        { name: "geo.placename", content: "Negombo, Sri Lanka" },
+        {
+          name: "robots",
+          content: "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        },
         ...(seo?.googleSiteVerification
           ? [{ name: "google-site-verification", content: seo.googleSiteVerification }]
           : []),
+        { property: "og:site_name", content: "Nimsara Liyanage" },
+        { property: "og:locale", content: "en_LK" },
         { property: "og:title", content: title },
         { property: "og:description", content: description },
         { property: "og:type", content: "website" },
         { property: "og:url", content: `${base}/` },
-        ...(seo?.defaultOgImage ? [{ property: "og:image", content: seo.defaultOgImage }] : []),
+        { property: "og:image", content: ogImage },
+        { property: "og:image:alt", content: "Portrait of Nimsara Liyanage" },
         { name: "twitter:card", content: "summary_large_image" },
+        { name: "twitter:site", content: "@nimsara_online" },
+        { name: "twitter:creator", content: "@nimsara_online" },
+        { name: "twitter:title", content: title },
+        { name: "twitter:description", content: description },
+        { name: "twitter:image", content: ogImage },
       ],
-      links: [{ rel: "canonical", href: `${base}/` }],
+      links: [
+        { rel: "canonical", href: `${base}/` },
+        { rel: "alternate", href: `${base}/llms.txt`, type: "text/plain", title: "LLMs Summary" },
+      ],
     };
   },
   component: Index,
@@ -702,6 +724,7 @@ function Index() {
   }, []);
   return (
     <main className="relative min-h-screen overflow-x-clip bg-background text-foreground">
+      <JsonLd data={homeJsonLdGraph} />
       <div className="grain pointer-events-none fixed inset-0 z-0 opacity-40" />
       <motion.div style={{ scaleX: bar }} className="fixed inset-x-0 top-0 z-[60] h-0.5 origin-left bg-primary" />
       <Preloader onDone={() => setLoaded(true)} />

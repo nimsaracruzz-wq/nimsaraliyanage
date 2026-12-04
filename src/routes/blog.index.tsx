@@ -73,7 +73,10 @@ function Blog() {
     <main className="min-h-screen bg-background text-foreground">
       <div className="grain pointer-events-none fixed inset-0 z-0 opacity-40" />
       <Nav />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
+      />
 
       <section className="relative z-10 px-4 pt-36 pb-20 sm:px-6">
         <div className="mx-auto max-w-7xl">

@@ -36,7 +36,10 @@ ENV NODE_ENV=production
 ENV HOST=0.0.0.0
 ENV PORT=3000
 
-RUN npm install --omit=dev --no-audit --no-fund && npx prisma generate
+RUN npm install --omit=dev --no-audit --no-fund && npx prisma generate \
+  && chown -R node:node /app
+
+USER node
 
 EXPOSE 3000
 
