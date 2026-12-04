@@ -55,11 +55,15 @@ export const EMAIL_BRAND = {
   logos: {
     black: `${EMAIL_ASSET_BASE}/signature-black.png`,
     white: `${EMAIL_ASSET_BASE}/signature-white.png`,
+    badge: `${EMAIL_ASSET_BASE}/signature-badge.png`,
     favlogo: `${EMAIL_SITE_URL}/favicon.png`,
     favlogoWhite: `${EMAIL_ASSET_BASE}/favlogo-white.png`,
   },
   icons: {
     globe: `${EMAIL_ASSET_BASE}/icon-globe.png`,
+    globeBadge: `${EMAIL_ASSET_BASE}/badge-globe.png`,
+    pinBadge: `${EMAIL_ASSET_BASE}/badge-pin.png`,
+    mailBadge: `${EMAIL_ASSET_BASE}/badge-mail.png`,
     pinWhite: `${EMAIL_ASSET_BASE}/icon-pin-white.png`,
     mailWhite: `${EMAIL_ASSET_BASE}/icon-mail-white.png`,
     globeWhite: `${EMAIL_ASSET_BASE}/icon-globe-white.png`,
@@ -107,7 +111,7 @@ const RAW_SOCIAL_LINKS: EmailSocialLink[] = [
 /** Returns only valid HTTPS social links so missing optional links never break layout. */
 export function getConfiguredEmailSocialLinks(
   overrideLinks?: Partial<Record<EmailSocialLink["id"], string>>,
-): Array<EmailSocialLink & { iconUrl: string; darkIconUrl: string }> {
+): Array<EmailSocialLink & { iconUrl: string; darkIconUrl: string; badgeUrl: string }> {
   return RAW_SOCIAL_LINKS.map((item) => {
     const href = (overrideLinks?.[item.id] ?? item.href).trim();
     return {
@@ -115,6 +119,7 @@ export function getConfiguredEmailSocialLinks(
       href,
       iconUrl: `${EMAIL_ASSET_BASE}/${item.iconFile}`,
       darkIconUrl: `${EMAIL_ASSET_BASE}/${item.darkIconFile}`,
+      badgeUrl: `${EMAIL_ASSET_BASE}/badge-${item.id}.png`,
     };
   }).filter((item) => /^https?:\/\//i.test(item.href));
 }

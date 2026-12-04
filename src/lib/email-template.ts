@@ -142,14 +142,13 @@ function renderFallbackUrlSection(url: string): string {
 function renderSocialSection(socialOverrides?: Partial<Record<EmailSocialLink["id"], string>>): string {
   const links = getConfiguredEmailSocialLinks(socialOverrides);
 
-  // Use dark circular discs (#111111) with white PNG glyphs so icons remain
-  // 100% crisp and visible in BOTH Light Mode AND Gmail iOS Dark Mode
-  // (where Gmail ignores prefers-color-scheme and forcibly darkens light surfaces).
+  // Use baked circular dark-badge PNGs (badge-*.png) so Gmail iOS full color
+  // inversion NEVER turns the icon discs white-on-white in Dark Mode.
   const iconCells = links
     .map(
       (item) => `<td align="center" valign="middle" class="social-cell" style="padding:0 5px;">
-        <a href="${escapeHtml(item.href)}" target="_blank" rel="noopener noreferrer" aria-label="${escapeHtml(item.label)}" title="${escapeHtml(item.label)}" class="social-icon-disc" style="display:inline-block;width:38px;height:38px;border-radius:999px;background-color:#111111;border:1px solid #2A2A2A;text-decoration:none;text-align:center;line-height:38px;">
-          <img src="${escapeHtml(item.darkIconUrl)}" alt="${escapeHtml(item.label)}" width="17" height="17" style="display:inline-block;width:17px;height:17px;vertical-align:middle;border:0;outline:none;text-decoration:none;" />
+        <a href="${escapeHtml(item.href)}" target="_blank" rel="noopener noreferrer" aria-label="${escapeHtml(item.label)}" title="${escapeHtml(item.label)}" style="display:inline-block;text-decoration:none;line-height:0;">
+          <img src="${escapeHtml(item.badgeUrl)}" alt="${escapeHtml(item.label)}" width="38" height="38" style="display:block;width:38px;height:38px;border:0;outline:none;text-decoration:none;" />
         </a>
       </td>`,
     )
@@ -177,9 +176,7 @@ function renderSocialSection(socialOverrides?: Partial<Record<EmailSocialLink["i
     <tr>
       <td align="center" style="padding-top:14px;">
         <a href="${escapeHtml(EMAIL_BRAND.websiteUrl)}" target="_blank" rel="noopener noreferrer" class="website-pill" style="display:inline-block;padding:6px 14px 6px 8px;border-radius:999px;background-color:#FFFFFF;border:1px solid #E6E4DF;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;font-size:13px;font-weight:500;color:#111111;text-decoration:none;line-height:1.2;">
-          <span style="display:inline-block;width:24px;height:24px;border-radius:999px;background-color:#111111;text-align:center;line-height:24px;vertical-align:middle;margin-right:8px;">
-            <img src="${escapeHtml(EMAIL_BRAND.icons.globeWhite)}" alt="" width="13" height="13" style="display:inline-block;width:13px;height:13px;vertical-align:middle;border:0;" />
-          </span>
+          <img src="${escapeHtml(EMAIL_BRAND.icons.globeBadge)}" alt="" width="24" height="24" style="display:inline-block;width:24px;height:24px;vertical-align:middle;margin-right:8px;border:0;" />
           <span class="website-link" style="vertical-align:middle;color:#111111;">${escapeHtml(EMAIL_BRAND.websiteLabel)}</span>
         </a>
       </td>
@@ -324,7 +321,7 @@ export function renderBrandedEmailHtml(opts: BrandedEmailOptions): string {
       }
       .mobile-pt-18 {
         padding-top: 18px !important;
-        border-top: 1px solid #242424 !important;
+        border-top: 1px solid #E3E1DD !important;
         margin-top: 16px !important;
       }
       .hide-mobile {
@@ -414,8 +411,13 @@ export function renderBrandedEmailHtml(opts: BrandedEmailOptions): string {
         border-color: #FFFFFF !important;
         color: #000000 !important;
       }
-      .email-header, .email-footer {
-        background-color: #050505 !important;
+      .email-header {
+        background-color: #0E0E0E !important;
+        border-bottom-color: #262626 !important;
+      }
+      .email-footer {
+        background-color: #080808 !important;
+        border-top-color: #262626 !important;
       }
     }
   </style>
@@ -437,8 +439,8 @@ export function renderBrandedEmailHtml(opts: BrandedEmailOptions): string {
     [data-ogsc] .social-icon-disc, [data-ogsb] .social-icon-disc { background-color: #1A1A1A !important; border-color: #333333 !important; }
     [data-ogsc] .status-pill, [data-ogsb] .status-pill { background-color: #222222 !important; border-color: #3A3A3A !important; color: #FFFFFF !important; }
     [data-ogsc] .cta-btn, [data-ogsb] .cta-btn { background-color: #FFFFFF !important; border-color: #FFFFFF !important; color: #000000 !important; }
-    [data-ogsc] .email-header, [data-ogsb] .email-header { background-color: #050505 !important; }
-    [data-ogsc] .email-footer, [data-ogsb] .email-footer { background-color: #050505 !important; }
+    [data-ogsc] .email-header, [data-ogsb] .email-header { background-color: #0E0E0E !important; border-bottom-color: #262626 !important; }
+    [data-ogsc] .email-footer, [data-ogsb] .email-footer { background-color: #080808 !important; border-top-color: #262626 !important; }
   </style>
 </head>
 <body id="email-body" class="email-bg" style="margin:0;padding:0;width:100%;background-color:#F1F0EC;color:#111111;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;">
@@ -451,18 +453,18 @@ export function renderBrandedEmailHtml(opts: BrandedEmailOptions): string {
         <![endif]-->
         <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" class="email-shell" style="width:100%;max-width:600px;background-color:#F8F7F4;border:1px solid #E3E1DD;border-radius:20px;overflow:hidden;border-collapse:separate;">
 
-          <!-- Monochrome Dark Editorial Header (always crisp in Light Mode + Gmail iOS Dark Mode) -->
+          <!-- Unified Editorial Header (inverts cleanly to dark in Gmail iOS Dark Mode; baked dark signature plate stays sharp) -->
           <tr>
-            <td class="header-pad email-header" style="background-color:#0A0A0A;padding:22px 32px;">
+            <td class="header-pad email-header divider-line" style="background-color:#F8F7F4;border-bottom:1px solid #E6E4DF;padding:22px 32px;">
               <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
                 <tr>
                   <td class="stack-cell" valign="middle" align="left">
                     <a href="${escapeHtml(EMAIL_BRAND.websiteUrl)}" target="_blank" rel="noopener noreferrer" style="display:inline-block;text-decoration:none;">
-                      <img src="${escapeHtml(EMAIL_BRAND.logos.white)}" alt="${escapeHtml(brand)}" width="164" height="55" class="header-logo" style="display:block;width:164px;max-width:100%;height:auto;border:0;" />
+                      <img src="${escapeHtml(EMAIL_BRAND.logos.badge)}" alt="${escapeHtml(brand)}" width="176" height="55" class="header-logo" style="display:block;width:176px;max-width:100%;height:auto;border:0;" />
                     </a>
                   </td>
                   <td class="stack-cell mobile-pt-10" valign="middle" align="right">
-                    <span style="display:inline-block;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;font-size:10px;font-weight:600;letter-spacing:0.14em;color:#A8A8A8;text-transform:uppercase;line-height:1.4;">
+                    <span class="text-muted" style="display:inline-block;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;font-size:10px;font-weight:600;letter-spacing:0.14em;color:#666666;text-transform:uppercase;line-height:1.4;">
                       ${escapeHtml(EMAIL_BRAND.taglineRight)}
                     </span>
                   </td>
@@ -521,31 +523,31 @@ export function renderBrandedEmailHtml(opts: BrandedEmailOptions): string {
             </td>
           </tr>
 
-          <!-- Premium Monochrome Footer -->
+          <!-- Unified Editorial Footer (inverts cleanly to dark in Gmail iOS Dark Mode; baked dark badges stay sharp) -->
           <tr>
-            <td class="footer-pad email-footer" style="background-color:#0A0A0A;padding:28px 32px 26px 32px;">
+            <td class="footer-pad email-footer divider-line" style="background-color:#F1F0EC;border-top:1px solid #E6E4DF;padding:28px 32px 26px 32px;">
               <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
                 <tr>
                   <td class="stack-cell" width="48%" valign="top" align="left">
-                    <img src="${escapeHtml(EMAIL_BRAND.logos.white)}" alt="${escapeHtml(brand)}" width="148" height="49" style="display:block;width:148px;max-width:100%;height:auto;border:0;" />
-                    <p style="margin:12px 0 0 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;font-size:11px;letter-spacing:0.14em;color:#BFBFBF;">
+                    <img src="${escapeHtml(EMAIL_BRAND.logos.badge)}" alt="${escapeHtml(brand)}" width="160" height="50" style="display:block;width:160px;max-width:100%;height:auto;border:0;" />
+                    <p class="text-muted" style="margin:12px 0 0 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;font-size:11px;letter-spacing:0.14em;color:#666666;">
                       ${escapeHtml(EMAIL_BRAND.footerMotto)}
                     </p>
                   </td>
                   <td class="hide-mobile" width="4%" align="center" valign="middle">
-                    <span style="display:inline-block;width:1px;height:68px;background-color:#262626;">&nbsp;</span>
+                    <span class="divider-line" style="display:inline-block;width:1px;height:68px;background-color:#DFDDD8;">&nbsp;</span>
                   </td>
-                  <td class="stack-cell mobile-pt-18" width="48%" valign="top" align="left" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;font-size:12px;line-height:1.65;color:#CFCFCF;">
-                    <p style="margin:0 0 4px 0;font-weight:600;color:#FFFFFF;">${escapeHtml(brand)}</p>
-                    <p style="margin:0 0 4px 0;color:#CFCFCF;">
-                      <img src="${escapeHtml(EMAIL_BRAND.icons.pinWhite)}" alt="" width="12" height="12" style="display:inline-block;width:12px;height:12px;vertical-align:middle;margin-right:6px;border:0;" />
+                  <td class="stack-cell mobile-pt-18 divider-line" width="48%" valign="top" align="left" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;font-size:12px;line-height:1.65;color:#4A4A4A;">
+                    <p class="text-primary" style="margin:0 0 6px 0;font-weight:600;color:#111111;">${escapeHtml(brand)}</p>
+                    <p class="text-body" style="margin:0 0 6px 0;color:#4A4A4A;">
+                      <img src="${escapeHtml(EMAIL_BRAND.icons.pinBadge)}" alt="" width="18" height="18" style="display:inline-block;width:18px;height:18px;vertical-align:middle;margin-right:7px;border:0;" />
                       <span style="vertical-align:middle;">${escapeHtml(EMAIL_BRAND.location)}</span>
                     </p>
-                    <p style="margin:0 0 8px 0;">
-                      <img src="${escapeHtml(EMAIL_BRAND.icons.mailWhite)}" alt="" width="12" height="12" style="display:inline-block;width:12px;height:12px;vertical-align:middle;margin-right:6px;border:0;" />
-                      <a href="mailto:${escapeHtml(replyTo)}" style="color:#FFFFFF;text-decoration:none;vertical-align:middle;word-break:break-all;">${escapeHtml(replyTo)}</a>
+                    <p style="margin:0 0 10px 0;">
+                      <img src="${escapeHtml(EMAIL_BRAND.icons.mailBadge)}" alt="" width="18" height="18" style="display:inline-block;width:18px;height:18px;vertical-align:middle;margin-right:7px;border:0;" />
+                      <a href="mailto:${escapeHtml(replyTo)}" class="text-primary" style="color:#111111;text-decoration:none;vertical-align:middle;word-break:break-all;">${escapeHtml(replyTo)}</a>
                     </p>
-                    <p style="margin:0;font-size:11px;color:#8E8E8E;">
+                    <p class="text-muted" style="margin:0;font-size:11px;color:#767676;">
                       &copy; ${currentYear} ${escapeHtml(brand)}. All rights reserved.
                     </p>
                   </td>

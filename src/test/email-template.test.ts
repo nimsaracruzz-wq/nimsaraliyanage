@@ -78,11 +78,11 @@ describe("monochrome SMTP email templates", () => {
     expect(html).toContain("contact@nimsaraliyanage.com");
     expect(html).toContain("Build  \u00B7  Innovate  \u00B7  Grow");
 
-    // Always-visible white PNG brand marks on dark surfaces (safe under Gmail iOS forced inversion)
-    expect(html).toContain("https://nimsaraliyanage.com/email/signature-white.png");
+    // Baked dark-badge PNGs (immune to Gmail iOS forced color inversion)
+    expect(html).toContain("https://nimsaraliyanage.com/email/signature-badge.png");
     expect(html).not.toContain("favlogo-white.png");
-    expect(html).toContain("https://nimsaraliyanage.com/email/icon-instagram-white.png");
-    expect(html).toContain("https://nimsaraliyanage.com/email/icon-globe-white.png");
+    expect(html).toContain("https://nimsaraliyanage.com/email/badge-instagram.png");
+    expect(html).toContain("https://nimsaraliyanage.com/email/badge-globe.png");
     expect(html).toContain("https://www.instagram.com/nimsara_liyanage");
     expect(html).toContain("https://www.facebook.com/nimsaraliyanage.official");
     expect(html).toContain("https://www.youtube.com/nimsaraliyanage");
@@ -156,7 +156,7 @@ describe("monochrome SMTP email templates", () => {
 
     for (const tpl of templates) {
       expect(tpl.subject.length).toBeGreaterThan(5);
-      expect(tpl.html).toContain("signature-white.png");
+      expect(tpl.html).toContain("signature-badge.png");
       expect(tpl.html).not.toMatch(/#CE5626|<script/i);
     }
   });
