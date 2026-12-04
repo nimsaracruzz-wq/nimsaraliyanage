@@ -453,17 +453,19 @@ export function renderBrandedEmailHtml(opts: BrandedEmailOptions): string {
         <![endif]-->
         <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" class="email-shell" style="width:100%;max-width:600px;background-color:#F8F7F4;border:1px solid #E3E1DD;border-radius:20px;overflow:hidden;border-collapse:separate;">
 
-          <!-- Unified Editorial Header (inverts cleanly to dark in Gmail iOS Dark Mode; baked dark signature plate stays sharp) -->
+          <!-- Unified Editorial Header (centered logo & tagline; baked dark signature plate stays sharp) -->
           <tr>
-            <td class="header-pad email-header divider-line" style="background-color:#F8F7F4;border-bottom:1px solid #E6E4DF;padding:22px 32px;">
+            <td class="header-pad email-header divider-line" align="center" style="background-color:#F8F7F4;border-bottom:1px solid #E6E4DF;padding:24px 32px;text-align:center;">
               <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
                 <tr>
-                  <td class="stack-cell" valign="middle" align="left">
+                  <td align="center" style="text-align:center;">
                     <a href="${escapeHtml(EMAIL_BRAND.websiteUrl)}" target="_blank" rel="noopener noreferrer" style="display:inline-block;text-decoration:none;">
-                      <img src="${escapeHtml(EMAIL_BRAND.logos.badge)}" alt="${escapeHtml(brand)}" width="176" height="55" class="header-logo" style="display:block;width:176px;max-width:100%;height:auto;border:0;" />
+                      <img src="${escapeHtml(EMAIL_BRAND.logos.badge)}" alt="${escapeHtml(brand)}" width="184" height="57" class="header-logo" style="display:block;margin:0 auto;width:184px;max-width:100%;height:auto;border:0;" />
                     </a>
                   </td>
-                  <td class="stack-cell mobile-pt-10" valign="middle" align="right">
+                </tr>
+                <tr>
+                  <td align="center" style="padding-top:12px;text-align:center;">
                     <span class="text-muted" style="display:inline-block;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;font-size:10px;font-weight:600;letter-spacing:0.14em;color:#666666;text-transform:uppercase;line-height:1.4;">
                       ${escapeHtml(EMAIL_BRAND.taglineRight)}
                     </span>
@@ -523,28 +525,36 @@ export function renderBrandedEmailHtml(opts: BrandedEmailOptions): string {
             </td>
           </tr>
 
-          <!-- Unified Editorial Footer (inverts cleanly to dark in Gmail iOS Dark Mode; baked dark badges stay sharp) -->
+          <!-- Unified Editorial Footer (centered logo & details; baked dark badges stay sharp) -->
           <tr>
-            <td class="footer-pad email-footer divider-line" style="background-color:#F1F0EC;border-top:1px solid #E6E4DF;padding:28px 32px 26px 32px;">
+            <td class="footer-pad email-footer divider-line" align="center" style="background-color:#F1F0EC;border-top:1px solid #E6E4DF;padding:28px 32px 26px 32px;text-align:center;">
               <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
                 <tr>
-                  <td class="stack-cell" width="48%" valign="top" align="left">
-                    <img src="${escapeHtml(EMAIL_BRAND.logos.badge)}" alt="${escapeHtml(brand)}" width="160" height="50" style="display:block;width:160px;max-width:100%;height:auto;border:0;" />
-                    <p class="text-muted" style="margin:12px 0 0 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;font-size:11px;letter-spacing:0.14em;color:#666666;">
+                  <td align="center" style="text-align:center;">
+                    <img src="${escapeHtml(EMAIL_BRAND.logos.badge)}" alt="${escapeHtml(brand)}" width="164" height="51" style="display:block;margin:0 auto;width:164px;max-width:100%;height:auto;border:0;" />
+                    <p class="text-muted" style="margin:12px 0 0 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;font-size:11px;letter-spacing:0.14em;color:#666666;text-align:center;">
                       ${escapeHtml(EMAIL_BRAND.footerMotto)}
                     </p>
                   </td>
-                  <td class="hide-mobile" width="4%" align="center" valign="middle">
-                    <span class="divider-line" style="display:inline-block;width:1px;height:68px;background-color:#DFDDD8;">&nbsp;</span>
+                </tr>
+                <tr>
+                  <td style="padding:18px 0 16px 0;">
+                    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+                      <tr>
+                        <td class="divider-line" style="border-bottom:1px solid #DFDDD8;font-size:1px;line-height:1px;">&nbsp;</td>
+                      </tr>
+                    </table>
                   </td>
-                  <td class="stack-cell mobile-pt-18 divider-line" width="48%" valign="top" align="left" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;font-size:12px;line-height:1.65;color:#4A4A4A;">
+                </tr>
+                <tr>
+                  <td align="center" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;font-size:12px;line-height:1.65;color:#4A4A4A;text-align:center;">
                     <p class="text-primary" style="margin:0 0 6px 0;font-weight:600;color:#111111;">${escapeHtml(brand)}</p>
                     <p class="text-body" style="margin:0 0 6px 0;color:#4A4A4A;">
-                      <img src="${escapeHtml(EMAIL_BRAND.icons.pinBadge)}" alt="" width="18" height="18" style="display:inline-block;width:18px;height:18px;vertical-align:middle;margin-right:7px;border:0;" />
+                      <img src="${escapeHtml(EMAIL_BRAND.icons.pinBadge)}" alt="" width="18" height="18" style="display:inline-block;width:18px;height:18px;vertical-align:middle;margin-right:6px;border:0;" />
                       <span style="vertical-align:middle;">${escapeHtml(EMAIL_BRAND.location)}</span>
                     </p>
                     <p style="margin:0 0 10px 0;">
-                      <img src="${escapeHtml(EMAIL_BRAND.icons.mailBadge)}" alt="" width="18" height="18" style="display:inline-block;width:18px;height:18px;vertical-align:middle;margin-right:7px;border:0;" />
+                      <img src="${escapeHtml(EMAIL_BRAND.icons.mailBadge)}" alt="" width="18" height="18" style="display:inline-block;width:18px;height:18px;vertical-align:middle;margin-right:6px;border:0;" />
                       <a href="mailto:${escapeHtml(replyTo)}" class="text-primary" style="color:#111111;text-decoration:none;vertical-align:middle;word-break:break-all;">${escapeHtml(replyTo)}</a>
                     </p>
                     <p class="text-muted" style="margin:0;font-size:11px;color:#767676;">
