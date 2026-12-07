@@ -2,13 +2,16 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
 import {
   BarChart3,
+  Bell,
   Briefcase,
+  CheckCheck,
   CreditCard,
   ExternalLink,
   FileText,
   LogOut,
   Mail,
   Menu,
+  MessageCircle,
   Package,
   RefreshCw,
   Tag,
@@ -71,6 +74,8 @@ function AdminPanel() {
   const [overview, setOverview] = useState<OverviewData | null>(null);
   const [orders, setOrders] = useState<AdminOrder[]>([]);
   const [selectedOrder, setSelectedOrder] = useState<AdminOrder | null>(null);
+  const [orderDrawerTab, setOrderDrawerTab] = useState<"details" | "chat">("details");
+  const [unreadOnlyFilter, setUnreadOnlyFilter] = useState(false);
   const [services, setServices] = useState<AdminService[]>([]);
   const [coupons, setCoupons] = useState<AdminCoupon[]>([]);
   const [campaigns, setCampaigns] = useState<AdminCampaign[]>([]);
@@ -159,6 +164,24 @@ function AdminPanel() {
       .finally(() => setAuthLoading(false));
   }, [loadAllData]);
 
+  useEffect(() => {
+    if (!admin) return;
+    const id = setInterval(async () => {
+      if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
+      try {
+        const res = await fetch("/api/admin/orders");
+        if (!res.ok) return;
+        const data = (await res.json()) as { orders?: AdminOrder[] };
+        if (Array.isArray(data.orders)) {
+          setOrders(data.orders);
+        }
+      } catch {
+        // ignore transient polling errors
+      }
+    }, 15000);
+    return () => clearInterval(id);
+  }, [admin]);
+
   async function handleLogout() {
     await fetch("/api/admin/logout", { method: "POST" });
     setAdmin(null);
@@ -166,8 +189,22 @@ function AdminPanel() {
   }
 
   function handleSelectOrderFromOverview(order: AdminOrder) {
+    setOrderDrawerTab("details");
     setSelectedOrder(order);
     setTab("orders");
+  }
+
+  function handleOpenUnreadOrderChat(order: AdminOrder) {
+    setOrderDrawerTab("chat");
+    setSelectedOrder({ ...order, unreadClientMessages: 0 });
+    setOrders((prev) => prev.map((o) => (o.id === order.id ? { ...o, unreadClientMessages: 0 } : o)));
+    setTab("orders");
+  }
+
+  async function handleMarkAllRead() {
+    await fetch("/api/admin/orders/mark-all-read", { method: "POST" }).catch(() => {});
+    setOrders((prev) => prev.map((o) => ({ ...o, unreadClientMessages: 0 })));
+    setSelectedOrder((cur) => (cur ? { ...cur, unreadClientMessages: 0 } : null));
   }
 
   function handleOpenEmailComposer(opts: { to: string; subject: string; message: string; orderId?: string }) {
@@ -198,6 +235,8 @@ function AdminPanel() {
   }
 
   const activeNav = NAV_ITEMS.find((n) => n.id === tab) ?? NAV_ITEMS[0]!;
+  const unreadOrders = orders.filter((o) => (o.unreadClientMessages ?? 0) > 0);
+  const totalUnreadClientMessages = unreadOrders.reduce((sum, o) => sum + (o.unreadClientMessages ?? 0), 0);
 
   const SidebarContent = (
     <div className="flex h-full flex-col justify-between bg-card p-5">
@@ -241,9 +280,21 @@ function AdminPanel() {
                   <Icon className={`h-4 w-4 ${active ? "text-primary" : ""}`} />
                   {item.label}
                 </span>
-                {item.id === "orders" && orders.filter((o) => o.serviceStatus === "PENDING").length > 0 && (
-                  <span className={`rounded-full px-1.5 py-0.5 font-mono text-[10px] ${active ? "bg-primary text-primary-foreground" : "bg-muted text-foreground"}`}>
-                    {orders.filter((o) => o.serviceStatus === "PENDING").length}
+                {item.id === "orders" && (totalUnreadClientMessages > 0 || orders.filter((o) => o.serviceStatus === "PENDING").length > 0) && (
+                  <span className="flex items-center gap-1">
+                    {totalUnreadClientMessages > 0 && (
+                      <span
+                        title={`${totalUnreadClientMessages} unread client message(s)`}
+                        className="rounded-full bg-primary px-1.5 py-0.5 font-mono text-[10px] font-semibold text-primary-foreground"
+                      >
+                        {totalUnreadClientMessages} new
+                      </span>
+                    )}
+                    {orders.filter((o) => o.serviceStatus === "PENDING").length > 0 && (
+                      <span className={`rounded-full px-1.5 py-0.5 font-mono text-[10px] ${active ? "bg-primary/20 text-secondary-foreground" : "bg-muted text-foreground"}`}>
+                        {orders.filter((o) => o.serviceStatus === "PENDING").length}
+                      </span>
+                    )}
                   </span>
                 )}
               </button>
@@ -326,6 +377,55 @@ function AdminPanel() {
           </button>
         </header>
 
+        {totalUnreadClientMessages > 0 && (
+          <div className="border-b border-primary/25 bg-primary/10 px-4 py-3 sm:px-8">
+            <div className="mx-auto flex max-w-7xl flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-center gap-2.5 text-xs sm:text-sm">
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
+                  <Bell className="h-3.5 w-3.5" />
+                </span>
+                <p className="font-medium text-foreground">
+                  You have{" "}
+                  <span className="font-semibold text-primary">
+                    {totalUnreadClientMessages} unread client {totalUnreadClientMessages === 1 ? "message" : "messages"}
+                  </span>{" "}
+                  across {unreadOrders.length} {unreadOrders.length === 1 ? "order" : "orders"}.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                {unreadOrders[0] && (
+                  <button
+                    type="button"
+                    onClick={() => handleOpenUnreadOrderChat(unreadOrders[0]!)}
+                    className="inline-flex items-center gap-1.5 rounded-full bg-primary px-3.5 py-1.5 text-xs font-medium text-primary-foreground transition hover:opacity-90"
+                  >
+                    <MessageCircle className="h-3.5 w-3.5" />
+                    Open {unreadOrders[0].orderNumber} Chat
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setUnreadOnlyFilter(true);
+                    setTab("orders");
+                  }}
+                  className="rounded-full border border-border bg-card px-3 py-1.5 text-xs font-medium text-foreground hover:bg-muted"
+                >
+                  Filter unread ({unreadOrders.length})
+                </button>
+                <button
+                  type="button"
+                  onClick={handleMarkAllRead}
+                  className="inline-flex items-center gap-1 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-medium text-muted-foreground hover:text-foreground"
+                >
+                  <CheckCheck className="h-3.5 w-3.5" />
+                  Mark all read
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
         <main className="mx-auto max-w-7xl p-4 sm:p-8">
           {tab === "overview" && overview && (
             <OverviewIncomeTab
@@ -339,15 +439,26 @@ function AdminPanel() {
             <OrdersTab
               orders={orders}
               selectedOrder={selectedOrder}
+              initialDrawerTab={orderDrawerTab}
+              unreadOnly={unreadOnlyFilter}
+              onUnreadOnlyChange={setUnreadOnlyFilter}
               onSelectOrder={setSelectedOrder}
+              onMarkOrderRead={(orderId) => {
+                setOrders((prev) => prev.map((o) => (o.id === orderId ? { ...o, unreadClientMessages: 0 } : o)));
+                setSelectedOrder((cur) => (cur?.id === orderId ? { ...cur, unreadClientMessages: 0 } : cur));
+              }}
               onOrderUpdated={(updated) => {
                 setOrders((prev) => prev.map((o) => (o.id === updated.id ? updated : o)));
                 setSelectedOrder((cur) => (cur?.id === updated.id ? updated : cur));
                 loadAllData();
               }}
               onOrderMessagesUpdated={(orderId, messages) => {
-                setOrders((prev) => prev.map((o) => (o.id === orderId ? { ...o, messages } : o)));
-                setSelectedOrder((cur) => (cur?.id === orderId ? { ...cur, messages } : cur));
+                setOrders((prev) =>
+                  prev.map((o) => (o.id === orderId ? { ...o, messages, unreadClientMessages: 0 } : o)),
+                );
+                setSelectedOrder((cur) =>
+                  cur?.id === orderId ? { ...cur, messages, unreadClientMessages: 0 } : cur,
+                );
               }}
               onOpenEmailComposer={handleOpenEmailComposer}
             />

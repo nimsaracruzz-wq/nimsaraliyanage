@@ -1,6 +1,7 @@
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import {
   ArrowUpRight,
+  Bell,
   Building2,
   Check,
   CheckCircle2,
@@ -47,6 +48,7 @@ export type CustomerOrder = {
     createdAt: string;
   }>;
   messages: OrderChatMessageItem[];
+  unreadAdminMessages?: number;
 };
 
 export type CustomerDashboardData = {
@@ -73,6 +75,7 @@ export type CustomerDashboardData = {
     completedOrders: number;
     pendingPaymentOrders: number;
     paidByCurrency: Record<string, number>;
+    unreadMessagesTotal?: number;
   };
   paymentMethods: {
     payhere: { enabled: boolean; label: string };
@@ -154,6 +157,35 @@ export function CustomerDashboard({
     null;
   const [selectedOrderId, setSelectedOrderId] = useState<string | null>(initialSelected);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const chatSectionRef = useRef<HTMLDivElement>(null);
+
+  const unreadOrders = data.orders.filter((o) => (o.unreadAdminMessages ?? 0) > 0);
+  const totalUnreadAdminMessages = unreadOrders.reduce((sum, o) => sum + (o.unreadAdminMessages ?? 0), 0);
+
+  function markOrderReadLocally(orderId: string) {
+    const target = data.orders.find((o) => o.id === orderId);
+    if (!target || !(target.unreadAdminMessages ?? 0)) return;
+    const nextOrders = data.orders.map((o) =>
+      o.id === orderId ? { ...o, unreadAdminMessages: 0 } : o,
+    );
+    const nextTotal = nextOrders.reduce((sum, o) => sum + (o.unreadAdminMessages ?? 0), 0);
+    onDataUpdated({
+      ...data,
+      summary: { ...data.summary, unreadMessagesTotal: nextTotal },
+      orders: nextOrders,
+    });
+  }
+
+  function openUnreadOrderChat(order: CustomerOrder) {
+    setTab("orders");
+    setFilter("all");
+    setSelectedOrderId(order.id);
+    setBankNotice(null);
+    markOrderReadLocally(order.id);
+    setTimeout(() => {
+      chatSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }, 80);
+  }
 
   const [bankRef, setBankRef] = useState("");
   const [bankNote, setBankNote] = useState("");
@@ -374,6 +406,41 @@ export function CustomerDashboard({
         </div>
       </div>
 
+      {/* Unread Admin Messages Notification Bar */}
+      {totalUnreadAdminMessages > 0 && (
+        <div className="rounded-[1.5rem] border border-primary/30 bg-primary/10 px-5 py-4 shadow-soft">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-center gap-3 text-sm">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
+                <Bell className="h-4 w-4" />
+              </span>
+              <div>
+                <p className="font-medium text-foreground">
+                  You have{" "}
+                  <span className="font-semibold text-primary">
+                    {totalUnreadAdminMessages} unread {totalUnreadAdminMessages === 1 ? "message" : "messages"}
+                  </span>{" "}
+                  from Nimsara
+                  {unreadOrders.length === 1 && unreadOrders[0]
+                    ? ` on Order ${unreadOrders[0].orderNumber}.`
+                    : ` across ${unreadOrders.length} orders.`}
+                </p>
+              </div>
+            </div>
+            {unreadOrders[0] && (
+              <button
+                type="button"
+                onClick={() => openUnreadOrderChat(unreadOrders[0]!)}
+                className="inline-flex w-fit items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-xs font-medium text-primary-foreground transition hover:opacity-90"
+              >
+                <MessageCircle className="h-3.5 w-3.5" />
+                Open {unreadOrders[0].orderNumber} Chat
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
       {/* Section Switcher */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="inline-flex rounded-full border border-border bg-card p-1 shadow-soft">
@@ -458,6 +525,7 @@ export function CustomerDashboard({
                     onClick={() => {
                       setSelectedOrderId(order.id);
                       setBankNotice(null);
+                      markOrderReadLocally(order.id);
                     }}
                     className={`w-full rounded-[1.5rem] border p-5 text-left transition-all ${
                       isSelected
@@ -466,8 +534,13 @@ export function CustomerDashboard({
                     }`}
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="font-mono text-xs text-muted-foreground">
+                      <span className="inline-flex items-center gap-2 font-mono text-xs text-muted-foreground">
                         {order.orderNumber} · {formatDate(order.createdAt)}
+                        {(order.unreadAdminMessages ?? 0) > 0 && (
+                          <span className="rounded-full bg-primary px-2 py-0.5 font-mono text-[10px] font-semibold text-primary-foreground">
+                            {order.unreadAdminMessages} new
+                          </span>
+                        )}
                       </span>
                       <div className="flex flex-wrap gap-1.5">
                         <span
@@ -727,7 +800,7 @@ export function CustomerDashboard({
                 )}
 
                 {/* Per-Order Dedicated Chat */}
-                <div className="mt-6">
+                <div ref={chatSectionRef} className="mt-6">
                   <OrderChatPanel
                     orderNumber={selectedOrder.orderNumber}
                     viewerRole="CUSTOMER"
@@ -736,11 +809,16 @@ export function CustomerDashboard({
                     postUrl={`/api/account/orders/${encodeURIComponent(selectedOrder.orderNumber)}/messages`}
                     emptyHint={`Ask Nimsara anything about ${selectedOrder.serviceName} (${selectedOrder.orderNumber}) or share brief links here.`}
                     onMessagesChange={(nextMsgs) => {
+                      const nextOrders = data.orders.map((o) =>
+                        o.id === selectedOrder.id
+                          ? { ...o, messages: nextMsgs, unreadAdminMessages: 0 }
+                          : o,
+                      );
+                      const nextTotal = nextOrders.reduce((sum, o) => sum + (o.unreadAdminMessages ?? 0), 0);
                       onDataUpdated({
                         ...data,
-                        orders: data.orders.map((o) =>
-                          o.id === selectedOrder.id ? { ...o, messages: nextMsgs } : o,
-                        ),
+                        summary: { ...data.summary, unreadMessagesTotal: nextTotal },
+                        orders: nextOrders,
                       });
                     }}
                   />

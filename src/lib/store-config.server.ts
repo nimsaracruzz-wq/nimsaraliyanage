@@ -474,3 +474,55 @@ export async function getPublicCatalog() {
     },
   };
 }
+
+export type OrderChatReadState = {
+  admin: Record<string, string>;
+  customer: Record<string, string>;
+};
+
+export async function getOrderChatReadState(): Promise<OrderChatReadState> {
+  const stored = await getSetting<Partial<OrderChatReadState>>("order_chat_read_state", {});
+  return {
+    admin: stored.admin && typeof stored.admin === "object" ? stored.admin : {},
+    customer: stored.customer && typeof stored.customer === "object" ? stored.customer : {},
+  };
+}
+
+export async function markOrderChatRead(role: "admin" | "customer", orderId: string): Promise<void> {
+  const current = await getOrderChatReadState();
+  const next: OrderChatReadState = {
+    admin: { ...current.admin },
+    customer: { ...current.customer },
+  };
+  next[role][orderId] = new Date().toISOString();
+  await setSetting("order_chat_read_state", next);
+}
+
+export async function markAllOrderChatsRead(role: "admin" | "customer", orderIds: string[]): Promise<void> {
+  if (orderIds.length === 0) return;
+  const current = await getOrderChatReadState();
+  const next: OrderChatReadState = {
+    admin: { ...current.admin },
+    customer: { ...current.customer },
+  };
+  const now = new Date().toISOString();
+  for (const id of orderIds) {
+    next[role][id] = now;
+  }
+  await setSetting("order_chat_read_state", next);
+}
+
+export function countUnreadMessages(
+  messages: Array<{ senderRole: string; createdAt: Date | string }> | undefined,
+  viewerRole: "ADMIN" | "CUSTOMER",
+  lastReadIso?: string,
+): number {
+  if (!messages || messages.length === 0) return 0;
+  const targetSender = viewerRole === "ADMIN" ? "CUSTOMER" : "ADMIN";
+  const lastReadMs = lastReadIso ? new Date(lastReadIso).getTime() : 0;
+  return messages.filter((m) => {
+    if (m.senderRole !== targetSender) return false;
+    const msgMs = typeof m.createdAt === "string" ? new Date(m.createdAt).getTime() : m.createdAt.getTime();
+    return msgMs > lastReadMs;
+  }).length;
+}

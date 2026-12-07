@@ -20,7 +20,13 @@ import {
 } from "./customer-auth.server";
 import { createOrderStatusToken, createPayHerePayment } from "./payhere.server";
 import { checkAuthRateLimit, validateUniqueBankSlipReference } from "./antifraud.server";
-import { getPaymentMethodsConfig, sendSmtpEmail } from "./store-config.server";
+import {
+  countUnreadMessages,
+  getOrderChatReadState,
+  getPaymentMethodsConfig,
+  markOrderChatRead,
+  sendSmtpEmail,
+} from "./store-config.server";
 import { EMAIL_SITE_URL } from "./email-config";
 import {
   renderEmailVerificationEmail,
@@ -71,12 +77,13 @@ async function linkGuestOrders(customerId: string, email: string) {
 }
 
 export async function buildCustomerDashboardPayload(customerId: string) {
-  const [customer, paymentMethods] = await Promise.all([
+  const [customer, paymentMethods, readState] = await Promise.all([
     prisma.customer.findUnique({
       where: { id: customerId },
       include: { profile: true },
     }),
     getPaymentMethodsConfig(),
+    getOrderChatReadState(),
   ]);
 
   if (!customer) return null;
@@ -113,39 +120,7 @@ export async function buildCustomerDashboardPayload(customerId: string) {
     }
   }
 
-  return {
-    customer: {
-      id: customer.id,
-      email: customer.email,
-      firstName: customer.firstName,
-      lastName: customer.lastName,
-      phoneE164: customer.phoneE164 ?? "",
-      role: customer.role,
-      createdAt: customer.createdAt.toISOString(),
-    },
-    profile: {
-      countryCode: customer.profile?.countryCode ?? "LK",
-      address1: customer.profile?.address1 ?? "",
-      address2: customer.profile?.address2 ?? "",
-      city: customer.profile?.city ?? "",
-      state: customer.profile?.state ?? "",
-      postalCode: customer.profile?.postalCode ?? "",
-    },
-    summary: {
-      totalOrders: orders.length,
-      activeOrders,
-      completedOrders,
-      pendingPaymentOrders,
-      paidByCurrency,
-    },
-    paymentMethods: {
-      payhere: {
-        enabled: paymentMethods.payhere.enabled,
-        label: paymentMethods.payhere.label,
-      },
-      bankTransfer: paymentMethods.bankTransfer,
-    },
-    orders: orders.map((o) => {
+  const serializedOrders = orders.map((o) => {
       const latestPayment = o.payments[0];
       const billing = (o.billingJson ?? {}) as {
         country?: string;
@@ -182,6 +157,7 @@ export async function buildCustomerDashboardPayload(customerId: string) {
         },
         createdAt: o.createdAt.toISOString(),
         updatedAt: o.updatedAt.toISOString(),
+        unreadAdminMessages: countUnreadMessages(o.messages, "CUSTOMER", readState.customer[o.id]),
         statusHistory: o.statusHistory.map((h) => ({
           id: h.id,
           field: h.field,
@@ -198,7 +174,44 @@ export async function buildCustomerDashboardPayload(customerId: string) {
           createdAt: m.createdAt.toISOString(),
         })),
       };
-    }),
+    });
+
+  const unreadMessagesTotal = serializedOrders.reduce((sum, o) => sum + o.unreadAdminMessages, 0);
+
+  return {
+    customer: {
+      id: customer.id,
+      email: customer.email,
+      firstName: customer.firstName,
+      lastName: customer.lastName,
+      phoneE164: customer.phoneE164 ?? "",
+      role: customer.role,
+      createdAt: customer.createdAt.toISOString(),
+    },
+    profile: {
+      countryCode: customer.profile?.countryCode ?? "LK",
+      address1: customer.profile?.address1 ?? "",
+      address2: customer.profile?.address2 ?? "",
+      city: customer.profile?.city ?? "",
+      state: customer.profile?.state ?? "",
+      postalCode: customer.profile?.postalCode ?? "",
+    },
+    summary: {
+      totalOrders: orders.length,
+      activeOrders,
+      completedOrders,
+      pendingPaymentOrders,
+      paidByCurrency,
+      unreadMessagesTotal,
+    },
+    paymentMethods: {
+      payhere: {
+        enabled: paymentMethods.payhere.enabled,
+        label: paymentMethods.payhere.label,
+      },
+      bankTransfer: paymentMethods.bankTransfer,
+    },
+    orders: serializedOrders,
   };
 }
 
@@ -719,6 +732,7 @@ export async function handleCustomerAccountApi(request: Request): Promise<Respon
     }
 
     if (method === "GET") {
+      await markOrderChatRead("customer", order.id).catch(() => {});
       return Response.json({
         messages: order.messages.map((m) => ({
           id: m.id,
@@ -744,6 +758,7 @@ export async function handleCustomerAccountApi(request: Request): Promise<Respon
           body: parsed.data.body,
         },
       });
+      await markOrderChatRead("customer", order.id).catch(() => {});
       const updated = await prisma.orderMessage.findMany({
         where: { orderId: order.id },
         orderBy: { createdAt: "asc" },

@@ -16,14 +16,18 @@ import {
   verifyPassword,
 } from "./admin-auth.server";
 import {
+  countUnreadMessages,
   createSmtpTransport,
   getBlogPosts,
   getCampaigns,
+  getOrderChatReadState,
   getPaymentMethodsConfig,
   getPublicCatalog,
   getServiceConfigsMap,
   getSiteSeoConfig,
   getSmtpConfig,
+  markAllOrderChatsRead,
+  markOrderChatRead,
   maskSmtpConfig,
   resolveServiceUiConfig,
   saveBlogPosts,
@@ -519,17 +523,34 @@ export async function handleAdminAndPublicApi(request: Request): Promise<Respons
 
   // ---------------- ORDERS ----------------
   if (path === "/api/admin/orders" && method === "GET") {
-    const orders = await prisma.order.findMany({
-      include: {
-        items: true,
-        payments: true,
-        statusHistory: { orderBy: { createdAt: "desc" } },
-        notes: { orderBy: { createdAt: "desc" } },
-        messages: { orderBy: { createdAt: "asc" } },
-      },
-      orderBy: { createdAt: "desc" },
+    const [orders, readState] = await Promise.all([
+      prisma.order.findMany({
+        include: {
+          items: true,
+          payments: true,
+          statusHistory: { orderBy: { createdAt: "desc" } },
+          notes: { orderBy: { createdAt: "desc" } },
+          messages: { orderBy: { createdAt: "asc" } },
+        },
+        orderBy: { createdAt: "desc" },
+      }),
+      getOrderChatReadState(),
+    ]);
+    return Response.json({
+      orders: orders.map((o) => ({
+        ...serializeOrder(o),
+        unreadClientMessages: countUnreadMessages(o.messages, "ADMIN", readState.admin[o.id]),
+      })),
     });
-    return Response.json({ orders: orders.map(serializeOrder) });
+  }
+
+  if (path === "/api/admin/orders/mark-all-read" && method === "POST") {
+    const allOrders = await prisma.order.findMany({ select: { id: true } });
+    await markAllOrderChatsRead(
+      "admin",
+      allOrders.map((o) => o.id),
+    );
+    return Response.json({ ok: true });
   }
 
   const orderMatch = path.match(/^\/api\/admin\/orders\/([^/]+)$/);
@@ -691,6 +712,7 @@ export async function handleAdminAndPublicApi(request: Request): Promise<Respons
     if (!order) return Response.json({ error: "Order not found." }, { status: 404 });
 
     if (method === "GET") {
+      await markOrderChatRead("admin", order.id).catch(() => {});
       return Response.json({
         messages: order.messages.map((m) => ({ ...m, createdAt: m.createdAt.toISOString() })),
       });
@@ -714,6 +736,7 @@ export async function handleAdminAndPublicApi(request: Request): Promise<Respons
           body: parsed.data.body,
         },
       });
+      await markOrderChatRead("admin", order.id).catch(() => {});
       if (parsed.data.notifyEmail) {
         sendSmtpEmail({
           to: order.email,

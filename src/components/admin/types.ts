@@ -90,6 +90,7 @@ export type AdminOrder = {
     body: string;
     createdAt: string;
   }>;
+  unreadClientMessages?: number;
 };
 
 export type AdminService = {

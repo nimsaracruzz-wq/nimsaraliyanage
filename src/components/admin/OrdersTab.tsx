@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { CheckCircle2, Mail, MessageCircle, MessageSquare, Search, ShieldAlert, ShieldCheck, X } from "lucide-react";
 import { OrderChatPanel } from "@/components/OrderChatPanel";
 import { formatMoney, statusPillClass, type AdminOrder } from "./types";
@@ -9,14 +9,22 @@ const SERVICE_OPTIONS = ["PENDING", "PROCESSING", "IN_PROGRESS", "COMPLETED", "C
 export function OrdersTab({
   orders,
   selectedOrder,
+  initialDrawerTab = "details",
+  unreadOnly = false,
+  onUnreadOnlyChange,
   onSelectOrder,
+  onMarkOrderRead,
   onOrderUpdated,
   onOrderMessagesUpdated,
   onOpenEmailComposer,
 }: {
   orders: AdminOrder[];
   selectedOrder: AdminOrder | null;
+  initialDrawerTab?: "details" | "chat";
+  unreadOnly?: boolean;
+  onUnreadOnlyChange?: (next: boolean) => void;
   onSelectOrder: (o: AdminOrder | null) => void;
+  onMarkOrderRead?: (orderId: string) => void;
   onOrderUpdated: (updated: AdminOrder) => void;
   onOrderMessagesUpdated?: (orderId: string, messages: NonNullable<AdminOrder["messages"]>) => void;
   onOpenEmailComposer: (opts: { to: string; subject: string; message: string; orderId: string }) => void;
@@ -24,6 +32,7 @@ export function OrdersTab({
   const [query, setQuery] = useState("");
   const [payFilter, setPayFilter] = useState("ALL");
   const [svcFilter, setSvcFilter] = useState("ALL");
+  const [localUnreadOnly, setLocalUnreadOnly] = useState(unreadOnly);
 
   const [paymentStatus, setPaymentStatus] = useState("");
   const [serviceStatus, setServiceStatus] = useState("");
@@ -32,11 +41,36 @@ export function OrdersTab({
   const [saving, setSaving] = useState(false);
   const [noteBody, setNoteBody] = useState("");
   const [feedback, setFeedback] = useState<string>();
-  const [drawerTab, setDrawerTab] = useState<"details" | "chat">("details");
+  const [drawerTab, setDrawerTab] = useState<"details" | "chat">(initialDrawerTab);
+
+  useEffect(() => {
+    setLocalUnreadOnly(unreadOnly);
+  }, [unreadOnly]);
+
+  useEffect(() => {
+    if (selectedOrder) {
+      setDrawerTab(initialDrawerTab);
+      if (initialDrawerTab === "chat" && (selectedOrder.unreadClientMessages ?? 0) > 0) {
+        onMarkOrderRead?.(selectedOrder.id);
+      }
+    }
+  }, [selectedOrder?.id, initialDrawerTab]);
+
+  const unreadOrderCount = useMemo(
+    () => orders.filter((o) => (o.unreadClientMessages ?? 0) > 0).length,
+    [orders],
+  );
+
+  function toggleUnreadFilter() {
+    const next = !localUnreadOnly;
+    setLocalUnreadOnly(next);
+    onUnreadOnlyChange?.(next);
+  }
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return orders.filter((o) => {
+      if (localUnreadOnly && (o.unreadClientMessages ?? 0) === 0) return false;
       if (payFilter !== "ALL" && o.paymentStatus !== payFilter) return false;
       if (svcFilter !== "ALL" && o.serviceStatus !== svcFilter) return false;
       if (!q) return true;
@@ -47,11 +81,14 @@ export function OrdersTab({
         (o.items[0]?.serviceName ?? "").toLowerCase().includes(q)
       );
     });
-  }, [orders, query, payFilter, svcFilter]);
+  }, [orders, query, payFilter, svcFilter, localUnreadOnly]);
 
   function openDrawer(order: AdminOrder, initialTab: "details" | "chat" = "details") {
     onSelectOrder(order);
     setDrawerTab(initialTab);
+    if (initialTab === "chat" && (order.unreadClientMessages ?? 0) > 0) {
+      onMarkOrderRead?.(order.id);
+    }
     setPaymentStatus(order.paymentStatus);
     setServiceStatus(order.serviceStatus);
     setTxRef(order.payments[0]?.transactionRef ?? "");
@@ -144,6 +181,29 @@ export function OrdersTab({
           />
         </div>
         <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={toggleUnreadFilter}
+            className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-medium transition ${
+              localUnreadOnly
+                ? "border-primary bg-primary text-primary-foreground"
+                : unreadOrderCount > 0
+                  ? "border-primary/40 bg-primary/10 text-primary hover:bg-primary/15"
+                  : "border-input bg-background text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            <MessageCircle className="h-3.5 w-3.5" />
+            Unread messages
+            {unreadOrderCount > 0 && (
+              <span
+                className={`rounded-full px-1.5 py-0.5 font-mono text-[10px] ${
+                  localUnreadOnly ? "bg-primary-foreground/20 text-primary-foreground" : "bg-primary text-primary-foreground"
+                }`}
+              >
+                {unreadOrderCount}
+              </span>
+            )}
+          </button>
           <select
             value={payFilter}
             onChange={(e) => setPayFilter(e.target.value)}
@@ -274,10 +334,19 @@ export function OrdersTab({
                         <button
                           onClick={() => openDrawer(o, "chat")}
                           title="Open Order Chat with customer"
-                          className="inline-flex items-center gap-1 rounded-lg border border-border bg-background px-2 py-1 text-xs text-foreground hover:border-primary hover:text-primary"
+                          className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-xs transition ${
+                            (o.unreadClientMessages ?? 0) > 0
+                              ? "border-primary bg-primary/10 font-semibold text-primary hover:bg-primary/15"
+                              : "border-border bg-background text-foreground hover:border-primary hover:text-primary"
+                          }`}
                         >
                           <MessageCircle className="h-3.5 w-3.5 text-primary" />
                           <span className="font-mono text-[10px]">{o.messages?.length ?? 0}</span>
+                          {(o.unreadClientMessages ?? 0) > 0 && (
+                            <span className="rounded-full bg-primary px-1.5 py-0.5 font-mono text-[9px] text-primary-foreground">
+                              {o.unreadClientMessages} new
+                            </span>
+                          )}
                         </button>
                         <button
                           onClick={() =>
@@ -333,10 +402,19 @@ export function OrdersTab({
                 </button>
                 <button
                   onClick={() => openDrawer(o, "chat")}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-background px-3 py-2 text-xs font-medium"
+                  className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-medium ${
+                    (o.unreadClientMessages ?? 0) > 0
+                      ? "border-primary bg-primary/10 text-primary"
+                      : "border-border bg-background"
+                  }`}
                 >
                   <MessageCircle className="h-3.5 w-3.5 text-primary" />
                   Chat ({o.messages?.length ?? 0})
+                  {(o.unreadClientMessages ?? 0) > 0 && (
+                    <span className="rounded-full bg-primary px-1.5 py-0.5 font-mono text-[9px] text-primary-foreground">
+                      {o.unreadClientMessages} new
+                    </span>
+                  )}
                 </button>
                 <button
                   onClick={() =>
@@ -394,7 +472,12 @@ export function OrdersTab({
               </button>
               <button
                 type="button"
-                onClick={() => setDrawerTab("chat")}
+                onClick={() => {
+                  setDrawerTab("chat");
+                  if (selectedOrder && (selectedOrder.unreadClientMessages ?? 0) > 0) {
+                    onMarkOrderRead?.(selectedOrder.id);
+                  }
+                }}
                 className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-full py-1.5 text-xs font-medium transition-colors ${
                   drawerTab === "chat"
                     ? "bg-secondary text-secondary-foreground"
@@ -403,6 +486,11 @@ export function OrdersTab({
               >
                 <MessageCircle className="h-3.5 w-3.5 text-primary" />
                 Client Chat ({selectedOrder.messages?.length ?? 0})
+                {(selectedOrder.unreadClientMessages ?? 0) > 0 && (
+                  <span className="rounded-full bg-primary px-1.5 py-0.5 font-mono text-[9px] text-primary-foreground">
+                    {selectedOrder.unreadClientMessages} new
+                  </span>
+                )}
               </button>
             </div>
 
