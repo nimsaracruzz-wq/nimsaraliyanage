@@ -161,12 +161,7 @@ const fallbackServices: CatalogService[] = [
   },
 ];
 
-const countries = [
-  ["LK", "Sri Lanka", "+94"],
-  ["JP", "Japan", "+81"],
-  ["GB", "United Kingdom", "+44"],
-  ["US", "United States", "+1"],
-] as const;
+import { ALL_COUNTRIES, getCountryByCode, isValidCountryCode } from "@/lib/countries";
 
 export const Route = createFileRoute("/checkout")({
   head: () =>
@@ -254,7 +249,7 @@ function Checkout() {
 
   const input =
     "w-full rounded-2xl border border-input bg-background px-5 py-3.5 text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20";
-  const selectedCountry = countries.find(([code]) => code === country) ?? countries[0];
+  const selectedCountry = getCountryByCode(country);
 
   function copyValue(key: string, value: string) {
     navigator.clipboard?.writeText(value);
@@ -276,8 +271,8 @@ function Checkout() {
           state?: string;
           postalCode?: string;
         };
-        if (p.countryCode && countries.some(([code]) => code === p.countryCode)) {
-          setCountry(p.countryCode);
+        if (p.countryCode && isValidCountryCode(p.countryCode)) {
+          setCountry(p.countryCode.toUpperCase());
         }
         if (c.email) {
           setCheckoutEmail(c.email);
@@ -1120,7 +1115,18 @@ function Checkout() {
                 <label>
                   Phone number<span className="ml-1 text-primary">*</span>
                   <div className="mt-2 flex gap-2">
-                    <span className="flex items-center rounded-2xl border border-input bg-muted px-3 text-sm">{selectedCountry[2]}</span>
+                    <select
+                      aria-label="Country calling code"
+                      value={selectedCountry.code}
+                      onChange={(event) => setCountry(event.target.value)}
+                      className="w-[116px] shrink-0 rounded-2xl border border-input bg-muted px-3 py-3.5 text-sm font-medium text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
+                    >
+                      {ALL_COUNTRIES.map((c) => (
+                        <option key={c.code} value={c.code}>
+                          {c.code} {c.dialCode}
+                        </option>
+                      ))}
+                    </select>
                     <input required type="tel" name="phone" autoComplete="tel" className={input} />
                   </div>
                 </label>
@@ -1131,9 +1137,9 @@ function Checkout() {
                 <label>
                   Country<span className="ml-1 text-primary">*</span>
                   <select value={country} onChange={(event) => setCountry(event.target.value)} className={`mt-2 ${input}`}>
-                    {countries.map(([code, name]) => (
-                      <option key={code} value={code}>
-                        {name}
+                    {ALL_COUNTRIES.map((c) => (
+                      <option key={c.code} value={c.code}>
+                        {c.name} ({c.dialCode})
                       </option>
                     ))}
                   </select>

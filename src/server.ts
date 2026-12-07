@@ -21,6 +21,7 @@ import {
   hashPassword,
 } from "./lib/customer-auth.server";
 import { parsePhoneNumberFromString } from "libphonenumber-js";
+import { getCountryName } from "./lib/countries";
 import { z } from "zod";
 import {
   checkAuthRateLimit,
@@ -526,7 +527,7 @@ async function api(request: Request) {
           phone: phone.number,
           address: `${input.address1} ${input.address2 ?? ""}`.trim(),
           city: input.city,
-          country: input.country === "LK" ? "Sri Lanka" : input.country,
+          country: getCountryName(input.country),
           custom_1: order.id,
         },
       }),
@@ -814,7 +815,7 @@ async function api(request: Request) {
         phone: order.phoneE164,
         address: `${billing.address1 ?? ""} ${billing.address2 ?? ""}`.trim(),
         city: billing.city ?? "",
-        country: billing.country === "LK" ? "Sri Lanka" : (billing.country ?? "Sri Lanka"),
+        country: getCountryName(billing.country),
         custom_1: order.id,
       },
     });

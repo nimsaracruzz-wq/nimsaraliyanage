@@ -18,12 +18,7 @@ export const Route = createFileRoute("/account")({
   component: Account,
 });
 
-const countryCodes = [
-  ["LK", "Sri Lanka", "+94"],
-  ["JP", "Japan", "+81"],
-  ["GB", "United Kingdom", "+44"],
-  ["US", "United States", "+1"],
-] as const;
+import { ALL_COUNTRIES } from "@/lib/countries";
 
 function Account() {
   const search = Route.useSearch() as { email?: string; order?: string; activate?: string; reset?: string };
@@ -423,9 +418,9 @@ function Account() {
                           onChange={(e) => setCountry(e.target.value)}
                           className={input}
                         >
-                          {countryCodes.map(([code, label]) => (
-                            <option key={code} value={code}>
-                              {label}
+                          {ALL_COUNTRIES.map((c) => (
+                            <option key={c.code} value={c.code}>
+                              {c.name} ({c.dialCode})
                             </option>
                           ))}
                         </select>

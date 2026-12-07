@@ -1,4 +1,5 @@
 import { parsePhoneNumberFromString } from "libphonenumber-js";
+import { getCountryName } from "./countries";
 import { z } from "zod";
 import { prisma } from "./db.server";
 import {
@@ -692,7 +693,7 @@ export async function handleCustomerAccountApi(request: Request): Promise<Respon
         phone: order.phoneE164,
         address: `${billing.address1 ?? ""} ${billing.address2 ?? ""}`.trim(),
         city: billing.city ?? "",
-        country: billing.country === "LK" ? "Sri Lanka" : (billing.country ?? "Sri Lanka"),
+        country: getCountryName(billing.country),
         custom_1: order.id,
       },
     });

@@ -89,12 +89,7 @@ export type CustomerDashboardData = {
   orders: CustomerOrder[];
 };
 
-const countryOptions = [
-  ["LK", "Sri Lanka"],
-  ["JP", "Japan"],
-  ["GB", "United Kingdom"],
-  ["US", "United States"],
-] as const;
+import { ALL_COUNTRIES } from "@/lib/countries";
 
 function statusBadgeStyle(status: string) {
   switch (status) {
@@ -821,9 +816,9 @@ export function CustomerDashboard({
                 onChange={(e) => setCountryCode(e.target.value)}
                 className={inputClass}
               >
-                {countryOptions.map(([code, name]) => (
-                  <option key={code} value={code}>
-                    {name}
+                {ALL_COUNTRIES.map((c) => (
+                  <option key={c.code} value={c.code}>
+                    {c.name} ({c.dialCode})
                   </option>
                 ))}
               </select>
