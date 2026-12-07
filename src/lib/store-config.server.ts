@@ -1,5 +1,5 @@
 import nodemailer from "nodemailer";
-import { lookup, resolve4 } from "node:dns/promises";
+import { lookup, Resolver } from "node:dns/promises";
 import { isIP } from "node:net";
 import { prisma } from "./db.server";
 import { renderBrandedEmailHtml, type BrandedEmailOptions } from "./email-template";
@@ -273,9 +273,10 @@ function isLoopbackIp(ip: string): boolean {
 }
 
 /**
- * Creates a Nodemailer transport that bypasses bogus OS /etc/hosts loopback
- * entries (e.g. Ubuntu/Debian `127.0.1.1 mail.example.com` inside Coolify/Docker)
- * by resolving the real public A record while preserving strict TLS SNI verification.
+ * Creates a Nodemailer transport that bypasses bogus OS /etc/hosts or local DNS
+ * stub loopback entries (e.g. Ubuntu/Debian `127.0.1.1 mail.example.com` inside
+ * Coolify/Docker) by querying public DNS (1.1.1.1 / 8.8.8.8) while preserving
+ * strict TLS SNI verification for the original hostname.
  */
 export async function createSmtpTransport(cfg: SmtpConfig) {
   let connectHost = cfg.host;
@@ -285,7 +286,9 @@ export async function createSmtpTransport(cfg: SmtpConfig) {
     try {
       const osResolved = await lookup(cfg.host);
       if (isLoopbackIp(osResolved.address)) {
-        const publicIps = await resolve4(cfg.host).catch(() => []);
+        const publicResolver = new Resolver();
+        publicResolver.setServers(["1.1.1.1", "8.8.8.8"]);
+        const publicIps = await publicResolver.resolve4(cfg.host).catch(() => []);
         const realIp = publicIps.find((ip) => !isLoopbackIp(ip));
         if (realIp) {
           connectHost = realIp;
