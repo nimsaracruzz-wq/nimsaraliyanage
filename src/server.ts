@@ -197,6 +197,14 @@ async function api(request: Request) {
     return Response.json({ ok: true, status: "healthy" }, { status: 200 });
   }
 
+  if (url.hostname === "www.nimsaraliyanage.com" && request.method === "GET") {
+    return Response.redirect(`${SITE_URL}${url.pathname}${url.search}`, 301);
+  }
+
+  if ((url.pathname === "/index.html" || url.pathname === "/index.php") && request.method === "GET") {
+    return Response.redirect(`${SITE_URL}/`, 301);
+  }
+
   if (url.pathname === "/api/public/geo" && request.method === "GET") {
     const { countryCode, source } = await detectCountryFromRequest(request);
     const info = getCountryByCode(countryCode);
