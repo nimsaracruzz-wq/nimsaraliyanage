@@ -252,7 +252,6 @@ function Checkout() {
   const [createAccountNow, setCreateAccountNow] = useState(false);
   const [accountPassword, setAccountPassword] = useState("");
   const [phoneInput, setPhoneInput] = useState("");
-  const [phoneValid, setPhoneValid] = useState<boolean | null>(null);
   const countryTouchedRef = useRef(false);
   const formRef = useRef<HTMLFormElement>(null);
 
@@ -267,7 +266,6 @@ function Checkout() {
     if (phoneInput.trim()) {
       const res = formatPhoneForCountry(phoneInput.replace(/^\+\d+\s*/, ""), upper);
       setPhoneInput(res.formatted);
-      setPhoneValid(res.formatted ? res.isValid : null);
     }
   }
 
@@ -278,7 +276,6 @@ function Checkout() {
       setCountry(res.detectedCountry);
     }
     setPhoneInput(res.formatted);
-    setPhoneValid(res.formatted ? res.isValid : null);
   }
 
   function copyValue(key: string, value: string) {
@@ -308,7 +305,6 @@ function Checkout() {
         if (c.phoneE164) {
           const res = formatPhoneForCountry(c.phoneE164, p.countryCode || "LK");
           setPhoneInput(res.formatted);
-          setPhoneValid(res.formatted ? res.isValid : null);
         }
         if (c.email) {
           setCheckoutEmail(c.email);
@@ -1186,17 +1182,6 @@ function Checkout() {
                       className={input}
                     />
                   </div>
-                  {phoneInput.trim().length > 0 && (
-                    <p
-                      className={`mt-1.5 text-xs ${
-                        phoneValid ? "text-emerald-700" : "text-muted-foreground"
-                      }`}
-                    >
-                      {phoneValid
-                        ? `Valid ${selectedCountry.name} (${selectedCountry.dialCode}) number`
-                        : `Format for ${selectedCountry.name} (${selectedCountry.dialCode}): e.g. ${getPhonePlaceholder(selectedCountry.code)}`}
-                    </p>
-                  )}
                 </label>
               </div>
 
