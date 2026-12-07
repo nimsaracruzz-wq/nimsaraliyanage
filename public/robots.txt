@@ -1,15 +1,19 @@
 User-agent: Googlebot
 Allow: /
 Allow: /blog/
-Disallow: /admin
+Allow: /llms.txt
 Disallow: /api/
+Disallow: /account
+Disallow: /checkout
+Disallow: /track-order
 
 User-agent: *
 Allow: /
 Allow: /blog/
-Disallow: /admin
+Allow: /llms.txt
+Disallow: /api/
 Disallow: /account
 Disallow: /checkout
-Disallow: /api/
+Disallow: /track-order
 
 Sitemap: https://nimsaraliyanage.com/sitemap.xml

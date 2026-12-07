@@ -172,6 +172,15 @@ async function api(request: Request) {
 
   if (url.pathname === "/robots.txt" && request.method === "GET") {
     const body = [
+      "User-agent: Googlebot",
+      "Allow: /",
+      "Allow: /blog/",
+      "Allow: /llms.txt",
+      "Disallow: /api/",
+      "Disallow: /account",
+      "Disallow: /checkout",
+      "Disallow: /track-order",
+      "",
       "User-agent: *",
       "Allow: /",
       "Allow: /blog/",
@@ -179,6 +188,7 @@ async function api(request: Request) {
       "Disallow: /api/",
       "Disallow: /account",
       "Disallow: /checkout",
+      "Disallow: /track-order",
       "",
       `Sitemap: ${SITE_URL}/sitemap.xml`,
     ].join("\n");

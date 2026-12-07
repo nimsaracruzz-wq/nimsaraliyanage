@@ -347,7 +347,7 @@ export function BlogSeoTab({
                 </p>
               </div>
             </div>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <a
                 href="/robots.txt"
                 target="_blank"
@@ -357,7 +357,15 @@ export function BlogSeoTab({
                 robots.txt ↗
               </a>
               <a
-                href={`https://search.google.com/test/rich-results?url=${encodeURIComponent(seoForm.canonicalBaseUrl + "/blog")}`}
+                href="/llms.txt"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="rounded-full border border-border px-3 py-1.5 font-mono text-xs hover:bg-muted"
+              >
+                llms.txt ↗
+              </a>
+              <a
+                href={`https://search.google.com/test/rich-results?url=${encodeURIComponent(seoForm.canonicalBaseUrl + "/")}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="rounded-full border border-border px-3 py-1.5 text-xs hover:bg-muted"
