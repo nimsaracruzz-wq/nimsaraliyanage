@@ -19,6 +19,12 @@ export const Route = createFileRoute("/account")({
 });
 
 import { ALL_COUNTRIES, formatPhoneForCountry, getPhonePlaceholder, isValidCountryCode } from "@/lib/countries";
+import {
+  PASSWORD_MAX_LENGTH,
+  PASSWORD_MIN_LENGTH,
+  PASSWORD_REQUIREMENT_HINT,
+  validateStrongPassword,
+} from "@/lib/password-policy";
 
 function Account() {
   const search = Route.useSearch() as { email?: string; order?: string; activate?: string; reset?: string };
@@ -120,6 +126,11 @@ function Account() {
   async function handleTokenSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!tokenFlow) return;
+    const pwErr = validateStrongPassword(tokenPassword);
+    if (pwErr) {
+      setTokenError(pwErr);
+      return;
+    }
     setTokenSubmitting(true);
     setTokenError(null);
     const endpoint = tokenFlow.kind === "reset" ? "/api/account/reset-password" : "/api/account/activate";
@@ -161,6 +172,15 @@ function Account() {
         body.message ?? "If an account exists for that email address, we’ve sent a password reset link.",
       );
       return;
+    }
+
+    if (mode === "create") {
+      const pwErr = validateStrongPassword(password);
+      if (pwErr) {
+        setSubmitting(false);
+        setError(pwErr);
+        return;
+      }
     }
 
     const endpoint = mode === "login" ? "/api/account/login" : "/api/account/register";
@@ -269,16 +289,17 @@ function Account() {
               </label>
 
               <label className="mt-4 block text-sm">
-                {tokenFlow.kind === "reset" ? "New password (min 8 characters)" : "Choose a password (min 8 characters)"}
+                {tokenFlow.kind === "reset" ? "New password" : "Choose a password"}
                 <div className="relative">
                   <input
                     required
                     type={showPassword ? "text" : "password"}
-                    minLength={8}
+                    minLength={PASSWORD_MIN_LENGTH}
+                    maxLength={PASSWORD_MAX_LENGTH}
                     autoComplete="new-password"
                     value={tokenPassword}
                     onChange={(e) => setTokenPassword(e.target.value)}
-                    placeholder="Enter at least 8 characters"
+                    placeholder={PASSWORD_REQUIREMENT_HINT}
                     className={`${input} pr-12`}
                   />
                   <button
@@ -290,6 +311,7 @@ function Account() {
                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>
                 </div>
+                <span className="mt-1.5 block text-xs text-muted-foreground">{PASSWORD_REQUIREMENT_HINT}</span>
               </label>
 
               {tokenError && (
@@ -507,10 +529,11 @@ function Account() {
                         name="password"
                         type={showPassword ? "text" : "password"}
                         autoComplete={mode === "login" ? "current-password" : "new-password"}
-                        minLength={mode === "create" ? 8 : 1}
+                        minLength={mode === "create" ? PASSWORD_MIN_LENGTH : 1}
+                        maxLength={mode === "create" ? PASSWORD_MAX_LENGTH : undefined}
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
-                        placeholder={mode === "create" ? "Minimum 8 characters" : "Enter password"}
+                        placeholder={mode === "create" ? PASSWORD_REQUIREMENT_HINT : "Enter password"}
                         className={`${input} pr-12`}
                       />
                       <button
@@ -522,6 +545,11 @@ function Account() {
                         {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                       </button>
                     </div>
+                    {mode === "create" && (
+                      <span className="mt-1.5 block text-xs text-muted-foreground">
+                        {PASSWORD_REQUIREMENT_HINT}
+                      </span>
+                    )}
                   </label>
                 )}
 

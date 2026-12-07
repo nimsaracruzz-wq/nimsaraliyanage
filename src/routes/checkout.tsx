@@ -1,5 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { createSeoHead } from "@/lib/seo";
+import {
+  PASSWORD_MAX_LENGTH,
+  PASSWORD_MIN_LENGTH,
+  PASSWORD_REQUIREMENT_HINT,
+  validateStrongPassword,
+} from "@/lib/password-policy";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { Nav, Footer, EMAIL, WHATSAPP } from "@/components/site";
 import {
@@ -632,6 +638,13 @@ function Checkout() {
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!service || payhereState?.stage === "popup_open") return;
+    if (createAccountNow) {
+      const pwErr = validateStrongPassword(accountPassword);
+      if (pwErr) {
+        setNotice(pwErr);
+        return;
+      }
+    }
     setSubmitting(true);
     setNotice(undefined);
     const form = new FormData(event.currentTarget);
@@ -655,8 +668,8 @@ function Checkout() {
         couponCode: appliedCoupon?.code ?? undefined,
         paymentMethod,
         termsAccepted: form.get("termsAccepted") === "on",
-        ...(createAccountNow && accountPassword.trim().length >= 8
-          ? { accountPassword: accountPassword.trim() }
+        ...(createAccountNow && accountPassword
+          ? { accountPassword }
           : {}),
       }),
     });
@@ -1248,15 +1261,16 @@ function Checkout() {
                     </label>
                     {createAccountNow && (
                       <label className="mt-3 block text-xs">
-                        Choose account password (min 8 characters)
+                        Choose account password ({PASSWORD_REQUIREMENT_HINT})
                         <input
                           required
                           type="password"
-                          minLength={8}
+                          minLength={PASSWORD_MIN_LENGTH}
+                          maxLength={PASSWORD_MAX_LENGTH}
                           autoComplete="new-password"
                           value={accountPassword}
                           onChange={(e) => setAccountPassword(e.target.value)}
-                          placeholder="Minimum 8 characters"
+                          placeholder={PASSWORD_REQUIREMENT_HINT}
                           className={`mt-1.5 ${input}`}
                         />
                       </label>

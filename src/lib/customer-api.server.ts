@@ -1,5 +1,6 @@
 import { parsePhoneNumberFromString } from "libphonenumber-js";
 import { getCountryName } from "./countries";
+import { validateStrongPassword } from "./password-policy";
 import { z } from "zod";
 import { prisma } from "./db.server";
 import {
@@ -29,13 +30,20 @@ import {
   renderWelcomeEmail,
 } from "./email-template";
 
+const strongPasswordSchema = z.string().superRefine((val, ctx) => {
+  const err = validateStrongPassword(val);
+  if (err) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, message: err });
+  }
+});
+
 const registerSchema = z.object({
   firstName: z.string().trim().min(1, "First name is required.").max(100),
   lastName: z.string().trim().min(1, "Last name is required.").max(100),
   country: z.string().trim().length(2).default("LK"),
   phone: z.string().trim().min(6, "Enter a valid phone number.").max(32),
   email: z.string().trim().email("Enter a valid email address.").max(320),
-  password: z.string().min(8, "Password must be at least 8 characters.").max(128),
+  password: strongPasswordSchema,
 });
 
 const loginSchema = z.object({
@@ -235,12 +243,12 @@ export async function handleCustomerAccountApi(request: Request): Promise<Respon
     if (!rate.allowed) return Response.json({ error: rate.error }, { status: 429 });
     const schema = z.object({
       token: z.string().min(16).max(128),
-      password: z.string().min(8, "Password must be at least 8 characters.").max(128),
+      password: strongPasswordSchema,
     });
     const parsed = schema.safeParse(await request.json().catch(() => null));
     if (!parsed.success) {
       return Response.json(
-        { error: parsed.error.issues[0]?.message ?? "Provide a valid activation link and password (min 8 chars)." },
+        { error: parsed.error.issues[0]?.message ?? "Provide a valid activation link and strong password (8-12 chars, upper, lower, number)." },
         { status: 400 },
       );
     }
@@ -341,12 +349,12 @@ export async function handleCustomerAccountApi(request: Request): Promise<Respon
     if (!rate.allowed) return Response.json({ error: rate.error }, { status: 429 });
     const schema = z.object({
       token: z.string().min(16).max(128),
-      password: z.string().min(8, "Password must be at least 8 characters.").max(128),
+      password: strongPasswordSchema,
     });
     const parsed = schema.safeParse(await request.json().catch(() => null));
     if (!parsed.success) {
       return Response.json(
-        { error: parsed.error.issues[0]?.message ?? "Provide a valid reset link and password (min 8 chars)." },
+        { error: parsed.error.issues[0]?.message ?? "Provide a valid reset link and strong password (8-12 chars, upper, lower, number)." },
         { status: 400 },
       );
     }

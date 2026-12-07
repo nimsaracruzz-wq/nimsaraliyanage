@@ -22,6 +22,7 @@ import {
 } from "./lib/customer-auth.server";
 import { parsePhoneNumberFromString } from "libphonenumber-js";
 import { getCountryByCode, getCountryName, isValidCountryCode } from "./lib/countries";
+import { validateStrongPassword } from "./lib/password-policy";
 import { z } from "zod";
 import {
   checkAuthRateLimit,
@@ -125,7 +126,15 @@ const checkoutSchema = z.object({
     .refine((accepted) => accepted, "You must agree to the Terms and Conditions before placing an order."),
   couponCode: z.string().trim().max(64).optional(),
   paymentMethod: z.enum(["payhere", "bank_transfer", "consultation_invoice"]).default("payhere"),
-  accountPassword: z.string().min(8, "Account password must be at least 8 characters.").max(128).optional(),
+  accountPassword: z
+    .string()
+    .superRefine((val, ctx) => {
+      const err = validateStrongPassword(val);
+      if (err) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, message: err });
+      }
+    })
+    .optional(),
 });
 
 const geoIpCache = new Map<string, { countryCode: string; expiresAt: number }>();
