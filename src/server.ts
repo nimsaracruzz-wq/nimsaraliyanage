@@ -23,6 +23,7 @@ import {
 import { parsePhoneNumberFromString } from "libphonenumber-js";
 import { z } from "zod";
 import {
+  checkAuthRateLimit,
   evaluateCheckoutRiskAndVelocity,
   getClientIp,
   generateUniqueShortOrderNumber,
@@ -526,6 +527,71 @@ async function api(request: Request) {
       }),
       { status: 200, headers: responseHeaders },
     );
+  }
+
+  if (url.pathname === "/api/orders/track" && request.method === "POST") {
+    const rate = checkAuthRateLimit({ request, scope: "order_track", maxAttempts: 15 });
+    if (!rate.allowed) {
+      return Response.json(
+        { error: rate.error ?? "Too many lookup attempts. Please wait a few minutes." },
+        { status: 429, headers: rate.retryAfterSec ? { "retry-after": String(rate.retryAfterSec) } : {} },
+      );
+    }
+    const schema = z.object({
+      orderNumber: z.string().trim().min(3).max(32),
+      email: z.string().trim().email().max(320),
+    });
+    const parsed = schema.safeParse(await request.json().catch(() => null));
+    if (!parsed.success) {
+      return Response.json(
+        { error: "Please enter a valid order number and checkout email." },
+        { status: 400 },
+      );
+    }
+    const normalizedOrderNumber = parsed.data.orderNumber.toUpperCase();
+    const normalizedEmail = parsed.data.email.toLowerCase();
+
+    const order = await prisma.order.findUnique({
+      where: { orderNumber: normalizedOrderNumber },
+      include: {
+        items: true,
+        payments: { orderBy: { createdAt: "desc" }, take: 1 },
+        statusHistory: { orderBy: { createdAt: "desc" }, take: 12 },
+      },
+    });
+
+    if (!order || order.email.toLowerCase() !== normalizedEmail) {
+      return Response.json(
+        { error: "No order found matching that order number and email address." },
+        { status: 404 },
+      );
+    }
+
+    const latestPayment = order.payments[0];
+    return Response.json({
+      order: {
+        orderNumber: order.orderNumber,
+        customerFirstName: order.firstName,
+        serviceName: order.items[0]?.serviceName ?? "Service",
+        categoryName: order.items[0]?.categoryName ?? "",
+        total: Number(order.total.toString()),
+        currency: order.currency,
+        paymentStatus: order.paymentStatus,
+        serviceStatus: order.serviceStatus,
+        provider: latestPayment?.provider ?? "payhere",
+        transactionRef: latestPayment?.transactionRef ?? null,
+        createdAt: order.createdAt.toISOString(),
+        updatedAt: order.updatedAt.toISOString(),
+        statusHistory: order.statusHistory.map((h) => ({
+          id: h.id,
+          field: h.field,
+          previous: h.previous,
+          next: h.next,
+          reason: h.reason,
+          createdAt: h.createdAt.toISOString(),
+        })),
+      },
+    });
   }
 
   if (url.pathname === "/api/checkout/status" && request.method === "GET") {
