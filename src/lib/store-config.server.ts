@@ -1,4 +1,6 @@
 import nodemailer from "nodemailer";
+import { lookup, resolve4 } from "node:dns/promises";
+import { isIP } from "node:net";
 import { prisma } from "./db.server";
 import { renderBrandedEmailHtml, type BrandedEmailOptions } from "./email-template";
 import {
@@ -266,6 +268,44 @@ export function maskSmtpConfig(cfg: SmtpConfig) {
   };
 }
 
+function isLoopbackIp(ip: string): boolean {
+  return ip.startsWith("127.") || ip === "::1";
+}
+
+/**
+ * Creates a Nodemailer transport that bypasses bogus OS /etc/hosts loopback
+ * entries (e.g. Ubuntu/Debian `127.0.1.1 mail.example.com` inside Coolify/Docker)
+ * by resolving the real public A record while preserving strict TLS SNI verification.
+ */
+export async function createSmtpTransport(cfg: SmtpConfig) {
+  let connectHost = cfg.host;
+  let tlsServername: string | undefined;
+
+  if (cfg.host && !isIP(cfg.host) && cfg.host.toLowerCase() !== "localhost") {
+    try {
+      const osResolved = await lookup(cfg.host);
+      if (isLoopbackIp(osResolved.address)) {
+        const publicIps = await resolve4(cfg.host).catch(() => []);
+        const realIp = publicIps.find((ip) => !isLoopbackIp(ip));
+        if (realIp) {
+          connectHost = realIp;
+          tlsServername = cfg.host;
+        }
+      }
+    } catch {
+      // Fall back to default host resolution if lookup fails
+    }
+  }
+
+  return nodemailer.createTransport({
+    host: connectHost,
+    port: cfg.port,
+    secure: cfg.secure,
+    auth: cfg.user ? { user: cfg.user, pass: cfg.pass } : undefined,
+    ...(tlsServername ? { tls: { servername: tlsServername } } : {}),
+  });
+}
+
 export async function sendSmtpEmail(params: {
   to: string;
   subject: string;
@@ -280,12 +320,7 @@ export async function sendSmtpEmail(params: {
     return { ok: false, error: "SMTP host and sender email are not configured yet." };
   }
 
-  const transporter = nodemailer.createTransport({
-    host: cfg.host,
-    port: cfg.port,
-    secure: cfg.secure,
-    auth: cfg.user ? { user: cfg.user, pass: cfg.pass } : undefined,
-  });
+  const transporter = await createSmtpTransport(cfg);
 
   const html =
     params.html ??

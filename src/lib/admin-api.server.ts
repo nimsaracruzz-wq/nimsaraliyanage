@@ -1,4 +1,3 @@
-import nodemailer from "nodemailer";
 import { randomUUID } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -17,6 +16,7 @@ import {
   verifyPassword,
 } from "./admin-auth.server";
 import {
+  createSmtpTransport,
   getBlogPosts,
   getCampaigns,
   getPaymentMethodsConfig,
@@ -1247,12 +1247,7 @@ export async function handleAdminAndPublicApi(request: Request): Promise<Respons
     if (!cfg.host || !cfg.fromEmail) {
       return Response.json({ error: "Save SMTP host and sender email first." }, { status: 400 });
     }
-    const transporter = nodemailer.createTransport({
-      host: cfg.host,
-      port: cfg.port,
-      secure: cfg.secure,
-      auth: cfg.user ? { user: cfg.user, pass: cfg.pass } : undefined,
-    });
+    const transporter = await createSmtpTransport(cfg);
     try {
       await transporter.verify();
       if (body?.testRecipient) {
