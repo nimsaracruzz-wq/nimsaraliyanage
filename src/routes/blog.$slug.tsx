@@ -5,7 +5,15 @@ import { ArrowUpRight } from "lucide-react";
 import { Nav, Footer, Reveal, ease } from "@/components/site";
 import { getPublicBlogPostFn } from "@/lib/blog-fn";
 import { JsonLd } from "@/components/JsonLd";
-import { absoluteImageUrl, canonicalFor, createSeoHead, SITE_URL } from "@/lib/seo";
+import {
+  absoluteImageUrl,
+  canonicalFor,
+  createSeoHead,
+  PERSON_ID,
+  SERVICE_ORG_ID,
+  SITE_URL,
+  WEBSITE_ID,
+} from "@/lib/seo";
 
 export const Route = createFileRoute("/blog/$slug")({
   loader: async ({ params }) => {
@@ -131,10 +139,14 @@ function PostPage() {
     }
   }
 
+  const wordCount = p.body.join(" ").trim().split(/\s+/).filter(Boolean).length;
   const articleSchema = {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
+    "@id": `${pageUrl}#article`,
     mainEntityOfPage: { "@type": "WebPage", "@id": pageUrl },
+    isPartOf: { "@id": WEBSITE_ID },
+    inLanguage: "en-LK",
     headline: p.seo.metaTitle || p.title,
     description: p.seo.metaDescription || p.excerpt,
     image: absoluteImageUrl(p.coverImage || siteSeo.defaultOgImage),
@@ -142,8 +154,27 @@ function PostPage() {
     dateModified: p.updatedAtIso,
     articleSection: p.tag,
     keywords: p.seo.focusKeyword || p.tag,
-    author: { "@type": "Person", name: p.authorName || siteSeo.authorName, url: base },
-    publisher: { "@type": "Person", name: siteSeo.authorName, url: base },
+    wordCount,
+    author: {
+      "@type": "Person",
+      "@id": PERSON_ID,
+      name: p.authorName || siteSeo.authorName,
+      url: base,
+    },
+    publisher: {
+      "@type": "Organization",
+      "@id": SERVICE_ORG_ID,
+      name: siteSeo.authorName,
+      url: base,
+      logo: {
+        "@type": "ImageObject",
+        url: `${base}/favicon.png`,
+      },
+    },
+    speakable: {
+      "@type": "SpeakableSpecification",
+      cssSelector: ["h1", "article p:first-of-type"],
+    },
   };
 
   const breadcrumbSchema = {

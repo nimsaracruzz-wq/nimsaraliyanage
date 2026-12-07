@@ -171,25 +171,20 @@ async function api(request: Request) {
   }
 
   if (url.pathname === "/robots.txt" && request.method === "GET") {
+    const bots = ["Googlebot", "OAI-SearchBot", "ChatGPT-User", "PerplexityBot", "ClaudeBot", "Google-Extended", "*"];
     const body = [
-      "User-agent: Googlebot",
-      "Allow: /",
-      "Allow: /blog/",
-      "Allow: /llms.txt",
-      "Disallow: /api/",
-      "Disallow: /account",
-      "Disallow: /checkout",
-      "Disallow: /track-order",
-      "",
-      "User-agent: *",
-      "Allow: /",
-      "Allow: /blog/",
-      "Allow: /llms.txt",
-      "Disallow: /api/",
-      "Disallow: /account",
-      "Disallow: /checkout",
-      "Disallow: /track-order",
-      "",
+      ...bots.flatMap((bot) => [
+        `User-agent: ${bot}`,
+        "Allow: /",
+        "Allow: /blog/",
+        "Allow: /llms.txt",
+        "Allow: /llms-full.txt",
+        "Disallow: /api/",
+        "Disallow: /account",
+        "Disallow: /checkout",
+        "Disallow: /track-order",
+        "",
+      ]),
       `Sitemap: ${SITE_URL}/sitemap.xml`,
     ].join("\n");
     return new Response(body, {

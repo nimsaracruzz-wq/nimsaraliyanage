@@ -3,8 +3,11 @@ import { Footer, Nav, Reveal } from "@/components/site";
 import { JsonLd } from "@/components/JsonLd";
 import {
   breadcrumbSchema,
+  faqPageSchema,
   jsonLdGraph,
   personSchema,
+  professionalServiceSchema,
+  profilePageSchema,
   serviceSchema,
   websiteSchema,
   webPageSchema,
@@ -13,15 +16,20 @@ import {
 import type { SeoContentPageData } from "@/lib/seo-content";
 
 export function SeoContentPage({ page }: { page: SeoContentPageData }) {
-  const schemaNodes = [
+  const isAbout = page.path === "/about";
+  const schemaNodes: object[] = [
     websiteSchema,
     personSchema,
-    webPageSchema({ name: page.metaTitle, description: page.description, path: page.path }),
+    professionalServiceSchema,
+    isAbout
+      ? profilePageSchema({ name: page.metaTitle, description: page.description, path: page.path })
+      : webPageSchema({ name: page.metaTitle, description: page.description, path: page.path }),
     breadcrumbSchema([
       { name: "Home", path: "/" },
       { name: page.title, path: page.path },
     ]),
     ...(page.service ? [serviceSchema({ ...page.service, path: page.path })] : []),
+    ...(page.faqs && page.faqs.length > 0 ? [faqPageSchema(page.faqs, page.path)] : []),
   ];
   const graph = jsonLdGraph(...schemaNodes);
 
@@ -53,7 +61,7 @@ export function SeoContentPage({ page }: { page: SeoContentPageData }) {
               <h1 className="mt-4 max-w-4xl font-display text-5xl leading-[0.94] sm:text-7xl">
                 {page.title}
               </h1>
-              <p className="mt-6 max-w-2xl text-lg leading-relaxed text-muted-foreground sm:text-xl">
+              <p className="aeo-lead mt-6 max-w-2xl text-lg leading-relaxed text-muted-foreground sm:text-xl">
                 {page.lead}
               </p>
             </div>

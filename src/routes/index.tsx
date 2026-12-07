@@ -64,6 +64,7 @@ export const Route = createFileRoute("/")({
       links: [
         { rel: "canonical", href: `${base}/` },
         { rel: "alternate", href: `${base}/llms.txt`, type: "text/plain", title: "LLMs Summary" },
+        { rel: "alternate", href: `${base}/llms-full.txt`, type: "text/plain", title: "LLMs Full Knowledge Guide" },
       ],
     };
   },

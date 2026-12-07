@@ -415,6 +415,47 @@ export function webPageSchema(input: { name: string; description: string; path: 
     isPartOf: { "@id": WEBSITE_ID },
     about: { "@id": PERSON_ID },
     inLanguage: "en-LK",
+    speakable: {
+      "@type": "SpeakableSpecification",
+      cssSelector: ["h1", ".aeo-lead", "summary"],
+    },
+  };
+}
+
+export function profilePageSchema(input: { name: string; description: string; path: string }) {
+  const url = canonicalFor(input.path);
+  return {
+    "@type": "ProfilePage",
+    "@id": `${url}#profilepage`,
+    url,
+    name: input.name,
+    description: input.description,
+    isPartOf: { "@id": WEBSITE_ID },
+    mainEntity: { "@id": PERSON_ID },
+    inLanguage: "en-LK",
+    speakable: {
+      "@type": "SpeakableSpecification",
+      cssSelector: ["h1", ".aeo-lead"],
+    },
+  };
+}
+
+export function faqPageSchema(
+  faqs: Array<{ question: string; answer: string }>,
+  path: string,
+) {
+  const url = canonicalFor(path);
+  return {
+    "@type": "FAQPage",
+    "@id": `${url}#faq`,
+    mainEntity: faqs.map((faq) => ({
+      "@type": "Question",
+      name: faq.question,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: faq.answer,
+      },
+    })),
   };
 }
 

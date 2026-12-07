@@ -2,6 +2,57 @@ User-agent: Googlebot
 Allow: /
 Allow: /blog/
 Allow: /llms.txt
+Allow: /llms-full.txt
+Disallow: /api/
+Disallow: /account
+Disallow: /checkout
+Disallow: /track-order
+
+User-agent: OAI-SearchBot
+Allow: /
+Allow: /blog/
+Allow: /llms.txt
+Allow: /llms-full.txt
+Disallow: /api/
+Disallow: /account
+Disallow: /checkout
+Disallow: /track-order
+
+User-agent: ChatGPT-User
+Allow: /
+Allow: /blog/
+Allow: /llms.txt
+Allow: /llms-full.txt
+Disallow: /api/
+Disallow: /account
+Disallow: /checkout
+Disallow: /track-order
+
+User-agent: PerplexityBot
+Allow: /
+Allow: /blog/
+Allow: /llms.txt
+Allow: /llms-full.txt
+Disallow: /api/
+Disallow: /account
+Disallow: /checkout
+Disallow: /track-order
+
+User-agent: ClaudeBot
+Allow: /
+Allow: /blog/
+Allow: /llms.txt
+Allow: /llms-full.txt
+Disallow: /api/
+Disallow: /account
+Disallow: /checkout
+Disallow: /track-order
+
+User-agent: Google-Extended
+Allow: /
+Allow: /blog/
+Allow: /llms.txt
+Allow: /llms-full.txt
 Disallow: /api/
 Disallow: /account
 Disallow: /checkout
@@ -11,6 +62,7 @@ User-agent: *
 Allow: /
 Allow: /blog/
 Allow: /llms.txt
+Allow: /llms-full.txt
 Disallow: /api/
 Disallow: /account
 Disallow: /checkout
