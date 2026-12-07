@@ -161,7 +161,13 @@ const fallbackServices: CatalogService[] = [
   },
 ];
 
-import { ALL_COUNTRIES, getCountryByCode, isValidCountryCode } from "@/lib/countries";
+import {
+  ALL_COUNTRIES,
+  formatPhoneForCountry,
+  getCountryByCode,
+  getPhonePlaceholder,
+  isValidCountryCode,
+} from "@/lib/countries";
 
 export const Route = createFileRoute("/checkout")({
   head: () =>
@@ -245,11 +251,35 @@ function Checkout() {
   const [signedInEmail, setSignedInEmail] = useState<string | null>(null);
   const [createAccountNow, setCreateAccountNow] = useState(false);
   const [accountPassword, setAccountPassword] = useState("");
+  const [phoneInput, setPhoneInput] = useState("");
+  const [phoneValid, setPhoneValid] = useState<boolean | null>(null);
+  const countryTouchedRef = useRef(false);
   const formRef = useRef<HTMLFormElement>(null);
 
   const input =
     "w-full rounded-2xl border border-input bg-background px-5 py-3.5 text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20";
   const selectedCountry = getCountryByCode(country);
+
+  function handleCountryChange(nextCode: string) {
+    countryTouchedRef.current = true;
+    const upper = nextCode.toUpperCase();
+    setCountry(upper);
+    if (phoneInput.trim()) {
+      const res = formatPhoneForCountry(phoneInput.replace(/^\+\d+\s*/, ""), upper);
+      setPhoneInput(res.formatted);
+      setPhoneValid(res.formatted ? res.isValid : null);
+    }
+  }
+
+  function handlePhoneChange(rawValue: string) {
+    const res = formatPhoneForCountry(rawValue, selectedCountry.code);
+    if (res.detectedCountry && res.detectedCountry !== selectedCountry.code) {
+      countryTouchedRef.current = true;
+      setCountry(res.detectedCountry);
+    }
+    setPhoneInput(res.formatted);
+    setPhoneValid(res.formatted ? res.isValid : null);
+  }
 
   function copyValue(key: string, value: string) {
     navigator.clipboard?.writeText(value);
@@ -272,7 +302,13 @@ function Checkout() {
           postalCode?: string;
         };
         if (p.countryCode && isValidCountryCode(p.countryCode)) {
+          countryTouchedRef.current = true;
           setCountry(p.countryCode.toUpperCase());
+        }
+        if (c.phoneE164) {
+          const res = formatPhoneForCountry(c.phoneE164, p.countryCode || "LK");
+          setPhoneInput(res.formatted);
+          setPhoneValid(res.formatted ? res.isValid : null);
         }
         if (c.email) {
           setCheckoutEmail(c.email);
@@ -287,12 +323,24 @@ function Checkout() {
         setIfEmpty("firstName", c.firstName);
         setIfEmpty("lastName", c.lastName);
         setIfEmpty("email", c.email);
-        setIfEmpty("phone", c.phoneE164);
         setIfEmpty("address1", p.address1);
         setIfEmpty("address2", p.address2);
         setIfEmpty("city", p.city);
         setIfEmpty("state", p.state);
         setIfEmpty("postalCode", p.postalCode);
+      })
+      .catch(() => {});
+  }, []);
+
+  // Auto-detect visitor country & phone calling code from IP address
+  useEffect(() => {
+    fetch("/api/public/geo")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data: { countryCode?: string } | null) => {
+        if (countryTouchedRef.current) return;
+        if (data?.countryCode && isValidCountryCode(data.countryCode)) {
+          setCountry(data.countryCode.toUpperCase());
+        }
       })
       .catch(() => {});
   }, []);
@@ -1118,7 +1166,7 @@ function Checkout() {
                     <select
                       aria-label="Country calling code"
                       value={selectedCountry.code}
-                      onChange={(event) => setCountry(event.target.value)}
+                      onChange={(event) => handleCountryChange(event.target.value)}
                       className="w-[116px] shrink-0 rounded-2xl border border-input bg-muted px-3 py-3.5 text-sm font-medium text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
                     >
                       {ALL_COUNTRIES.map((c) => (
@@ -1127,8 +1175,28 @@ function Checkout() {
                         </option>
                       ))}
                     </select>
-                    <input required type="tel" name="phone" autoComplete="tel" className={input} />
+                    <input
+                      required
+                      type="tel"
+                      name="phone"
+                      autoComplete="tel"
+                      value={phoneInput}
+                      onChange={(event) => handlePhoneChange(event.target.value)}
+                      placeholder={getPhonePlaceholder(selectedCountry.code)}
+                      className={input}
+                    />
                   </div>
+                  {phoneInput.trim().length > 0 && (
+                    <p
+                      className={`mt-1.5 text-xs ${
+                        phoneValid ? "text-emerald-700" : "text-muted-foreground"
+                      }`}
+                    >
+                      {phoneValid
+                        ? `Valid ${selectedCountry.name} (${selectedCountry.dialCode}) number`
+                        : `Format for ${selectedCountry.name} (${selectedCountry.dialCode}): e.g. ${getPhonePlaceholder(selectedCountry.code)}`}
+                    </p>
+                  )}
                 </label>
               </div>
 
@@ -1136,7 +1204,7 @@ function Checkout() {
               <div className="mt-7 grid gap-4 sm:grid-cols-2">
                 <label>
                   Country<span className="ml-1 text-primary">*</span>
-                  <select value={country} onChange={(event) => setCountry(event.target.value)} className={`mt-2 ${input}`}>
+                  <select value={country} onChange={(event) => handleCountryChange(event.target.value)} className={`mt-2 ${input}`}>
                     {ALL_COUNTRIES.map((c) => (
                       <option key={c.code} value={c.code}>
                         {c.name} ({c.dialCode})

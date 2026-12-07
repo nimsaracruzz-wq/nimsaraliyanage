@@ -18,7 +18,7 @@ export const Route = createFileRoute("/account")({
   component: Account,
 });
 
-import { ALL_COUNTRIES } from "@/lib/countries";
+import { ALL_COUNTRIES, formatPhoneForCountry, getPhonePlaceholder, isValidCountryCode } from "@/lib/countries";
 
 function Account() {
   const search = Route.useSearch() as { email?: string; order?: string; activate?: string; reset?: string };
@@ -48,9 +48,22 @@ function Account() {
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [country, setCountry] = useState("LK");
+  const [countryManual, setCountryManual] = useState(false);
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState(search.email ?? "");
   const [password, setPassword] = useState("");
+
+  useEffect(() => {
+    fetch("/api/public/geo")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data: { countryCode?: string } | null) => {
+        if (countryManual) return;
+        if (data?.countryCode && isValidCountryCode(data.countryCode)) {
+          setCountry(data.countryCode.toUpperCase());
+        }
+      })
+      .catch(() => {});
+  }, [countryManual]);
 
   async function loadAccount(isRefresh = false) {
     if (isRefresh) setRefreshing(true);
@@ -415,7 +428,14 @@ function Account() {
                         <select
                           name="country"
                           value={country}
-                          onChange={(e) => setCountry(e.target.value)}
+                          onChange={(e) => {
+                            const next = e.target.value.toUpperCase();
+                            setCountryManual(true);
+                            setCountry(next);
+                            if (phone.trim()) {
+                              setPhone(formatPhoneForCountry(phone.replace(/^\+\d+\s*/, ""), next).formatted);
+                            }
+                          }}
                           className={input}
                         >
                           {ALL_COUNTRIES.map((c) => (
@@ -433,8 +453,15 @@ function Account() {
                           type="tel"
                           autoComplete="tel"
                           value={phone}
-                          onChange={(e) => setPhone(e.target.value)}
-                          placeholder="+94 77 123 4567"
+                          onChange={(e) => {
+                            const res = formatPhoneForCountry(e.target.value, country);
+                            if (res.detectedCountry && res.detectedCountry !== country) {
+                              setCountryManual(true);
+                              setCountry(res.detectedCountry);
+                            }
+                            setPhone(res.formatted);
+                          }}
+                          placeholder={getPhonePlaceholder(country)}
                           className={input}
                         />
                       </label>

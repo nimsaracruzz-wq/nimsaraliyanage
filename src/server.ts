@@ -21,7 +21,7 @@ import {
   hashPassword,
 } from "./lib/customer-auth.server";
 import { parsePhoneNumberFromString } from "libphonenumber-js";
-import { getCountryName } from "./lib/countries";
+import { getCountryByCode, getCountryName, isValidCountryCode } from "./lib/countries";
 import { z } from "zod";
 import {
   checkAuthRateLimit,
@@ -128,11 +128,84 @@ const checkoutSchema = z.object({
   accountPassword: z.string().min(8, "Account password must be at least 8 characters.").max(128).optional(),
 });
 
+const geoIpCache = new Map<string, { countryCode: string; expiresAt: number }>();
+
+function isPrivateOrLocalIp(ip: string): boolean {
+  const clean = ip.trim().toLowerCase();
+  return (
+    !clean ||
+    clean === "local" ||
+    clean === "::1" ||
+    clean === "127.0.0.1" ||
+    clean.startsWith("127.") ||
+    clean.startsWith("10.") ||
+    clean.startsWith("192.168.") ||
+    clean.startsWith("169.254.") ||
+    /^172\.(1[6-9]|2\d|3[01])\./.test(clean) ||
+    clean.startsWith("fc") ||
+    clean.startsWith("fd") ||
+    clean.startsWith("fe80:")
+  );
+}
+
+async function detectCountryFromRequest(request: Request): Promise<{ countryCode: string; source: string }> {
+  // 1. Instant zero-latency edge/proxy geo headers (Cloudflare, Vercel, Nginx/GeoIP)
+  for (const headerName of ["cf-ipcountry", "x-vercel-ip-country", "x-country-code"]) {
+    const val = request.headers.get(headerName)?.trim().toUpperCase();
+    if (val && val !== "XX" && val !== "T1" && isValidCountryCode(val)) {
+      return { countryCode: val, source: headerName };
+    }
+  }
+
+  // 2. Public IP geolocation lookup with 24h in-memory cache and 1.5s timeout
+  const ip = getClientIp(request);
+  if (isPrivateOrLocalIp(ip)) {
+    return { countryCode: "LK", source: "default" };
+  }
+
+  const now = Date.now();
+  const cached = geoIpCache.get(ip);
+  if (cached && cached.expiresAt > now) {
+    return { countryCode: cached.countryCode, source: "cache" };
+  }
+
+  try {
+    const res = await fetch(`https://ipwho.is/${encodeURIComponent(ip)}?fields=success,country_code`, {
+      signal: AbortSignal.timeout(1500),
+      headers: { accept: "application/json" },
+    });
+    if (res.ok) {
+      const data = (await res.json()) as { success?: boolean; country_code?: string };
+      const code = data.country_code?.trim().toUpperCase();
+      if (data.success !== false && code && isValidCountryCode(code)) {
+        if (geoIpCache.size > 5000) geoIpCache.clear();
+        geoIpCache.set(ip, { countryCode: code, expiresAt: now + 24 * 60 * 60 * 1000 });
+        return { countryCode: code, source: "ipwho.is" };
+      }
+    }
+  } catch {
+    // Never block checkout on geo lookup timeout/failure
+  }
+
+  return { countryCode: "LK", source: "default" };
+}
+
 async function api(request: Request) {
   const url = new URL(request.url);
 
   if (url.pathname === "/api/health" && request.method === "GET") {
     return Response.json({ ok: true, status: "healthy" }, { status: 200 });
+  }
+
+  if (url.pathname === "/api/public/geo" && request.method === "GET") {
+    const { countryCode, source } = await detectCountryFromRequest(request);
+    const info = getCountryByCode(countryCode);
+    return Response.json({
+      countryCode: info.code,
+      countryName: info.name,
+      dialCode: info.dialCode,
+      source,
+    });
   }
 
   if (url.pathname === "/sitemap.xml" && request.method === "GET") {
