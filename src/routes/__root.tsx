@@ -98,11 +98,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Instrument+Serif:ital@0;1&display=swap" },
       // Google Search uses one favicon per site: keep a single, square, multiple-of-48px icon
       // first and avoid media-query variants (a white logo would be invisible in results).
-      { rel: "icon", href: "/favicon.png?v=2", type: "image/png", sizes: "768x768" },
-      { rel: "icon", href: "/favicon-48x48.png?v=2", type: "image/png", sizes: "48x48" },
-      { rel: "icon", href: "/favicon-32x32.png?v=2", type: "image/png", sizes: "32x32" },
-      { rel: "icon", href: "/favicon.ico?v=2", sizes: "any" },
-      { rel: "apple-touch-icon", href: "/apple-touch-icon.png?v=2", sizes: "180x180" },
+      { rel: "icon", href: "/favicon-768.png?v=3", type: "image/png", sizes: "768x768" },
+      { rel: "icon", href: "/favicon-48x48.png?v=3", type: "image/png", sizes: "48x48" },
+      { rel: "icon", href: "/favicon-32x32.png?v=3", type: "image/png", sizes: "32x32" },
+      { rel: "icon", href: "/favicon.ico?v=3", sizes: "any" },
+      { rel: "apple-touch-icon", href: "/apple-touch-icon.png?v=3", sizes: "180x180" },
     ],
   }),
   shellComponent: RootShell,
